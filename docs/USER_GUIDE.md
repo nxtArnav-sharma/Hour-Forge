@@ -264,7 +264,7 @@ Multi-resolution icons are bundled at 16, 20, 24, and 32 px to provide native cr
 
 HourForge features a bespoke **Liquid Glass** user interface designed for Windows 11 and Windows 10:
 
-- **Windows 11 DWM Acrylic Integration**: On Windows 11, the frameless window utilizes native Desktop Window Manager (DWM) acrylic material (`backgroundMaterial: 'acrylic'`), providing native rounded window corners, subtle desktop pass-through blur, and hardware-accelerated composition without DWM flickering.
+- **Windows 11 DWM Acrylic Integration**: On Windows 11, the frameless window utilizes native Desktop Window Manager (DWM) acrylic material (`backgroundMaterial: 'acrylic'`), providing native rounded window corners, subtle desktop pass-through blur, and hardware-accelerated composition without DWM flickering. Supports **Dark** (Obsidian Glass), **Light** (Frosted Daylight Glass), and **System** themes selectable via the **top-right pill toggle** in the title bar or **Settings -> Appearance & Theme**.
 - **Windows 10 Fallback**: On Windows 10, the window cleanly falls back to dark obsidian (`#080B11`) with static CSS radial atmospheric light pools (violet `#8B5CF6` and cyan `#06B6D4`).
 - **Zero-CPU Rendering Architecture**:
   - The UI uses static multi-stop radial gradients instead of continuous animated blur orbs, keeping GPU redraws minimal.

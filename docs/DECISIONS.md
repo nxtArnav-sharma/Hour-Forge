@@ -388,3 +388,16 @@ In version 0.1.2 and earlier, rhythm presets allowed sampled breaks (particularl
 | **Regular** | 41.0 min | 30.5 min | 74.5% | **79.7%** | 12.8 hrs |
 | **Grinder** | 16.4 min | 14.9 min | 91.0% | **91.7%** | 14.7 hrs |
 | **Weekend Warrior** | 56.3 min | 33.8 min | 51.6% (wkday) / 65.8% (wknd) | **64.0% (wkday) / 76.2% (wknd)** | 10.2 hrs (wkday) / 12.2 hrs (wknd) |
+
+---
+
+## DEC-023: Light & Dark Liquid Glass Themes (`0.1.3-v2`)
+
+### Context
+Users needed first-class Light and Dark theme support accessible from both a top-right TitleBar switch and Settings, preserving Windows 11 acrylic compositing and near-zero hidden-to-tray CPU usage.
+
+### Decision
+1. Reuse the existing `settings.theme` field (`'dark' | 'light' | 'system'`) as the single source of truth across Zustand store, AtomicStore (`settings.json`), Backup v2 exports, and Electron's `nativeTheme.themeSource`.
+2. Pure resolution helpers in `src/shared/theme.ts` (`resolveEffectiveTheme`, `getToggledTheme`) compute `'dark'` vs `'light'` cleanly from user preference and OS `prefers-color-scheme`.
+3. Top-right `TitleBar` renders an accessible pill `role="switch"` toggle (`titlebar-theme-toggle`) synchronized live with Settings **Appearance & Theme** radio cards (`dark`, `light`, `system`) and broadcasted across all open windows (`mainWindow` and `pickerWindow`) via `EVENT_SETTINGS_UPDATED`.
+4. Light Liquid Glass surfaces live under `html[data-theme="light"]` in `globals.css` without adding `backdrop-filter` to scrolling cards, preserving 60fps UI responsiveness and zero idle overhead.

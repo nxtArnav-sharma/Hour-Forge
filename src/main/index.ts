@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, shell, globalShortcut } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, globalShortcut, nativeTheme } from 'electron';
 import path from 'path';
 import os from 'os';
 import fs from 'fs';
@@ -19,7 +19,7 @@ import { GoalManager } from './engine/goalManager';
 import { DiscordRpcService } from './discord/discordRpcService';
 import { RouteManager } from './routeManager';
 import { IPC_CHANNELS } from '../shared/channels';
-import { CatchUpGoal } from '../shared/models';
+import { CatchUpGoal, AppSettings } from '../shared/models';
 import { RunMode } from '../core/types';
 import { isAllowedExternalUrl } from '../shared/credit';
 
@@ -55,6 +55,24 @@ export function devSimLog(tag: string, data?: any) {
     } else {
       console.log(tag);
     }
+  }
+}
+
+function applyNativeTheme(theme?: AppSettings['theme']): void {
+  try {
+    nativeTheme.themeSource =
+      theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'dark';
+  } catch {
+    // nativeTheme may be unavailable in non-Electron test harnesses
+  }
+}
+
+function broadcastSettingsUpdate(updatedSettings: AppSettings): void {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send(IPC_CHANNELS.EVENT_SETTINGS_UPDATED, updatedSettings);
+  }
+  if (pickerWindow && !pickerWindow.isDestroyed()) {
+    pickerWindow.webContents.send(IPC_CHANNELS.EVENT_SETTINGS_UPDATED, updatedSettings);
   }
 }
 
@@ -236,6 +254,7 @@ app.whenReady().then(async () => {
   store = new AtomicStore(dataDir);
   await store.initialize();
   const settings = await store.getSettings();
+  applyNativeTheme(settings.theme);
 
   // 1.1 Initialize Route Manager
   routeManager = new RouteManager({
@@ -328,9 +347,7 @@ app.whenReady().then(async () => {
       s.showLaunchPickerAtStartup = enabled;
       await store.saveSettings(s);
       trayManager.setStartupPickerEnabled(enabled);
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send(IPC_CHANNELS.EVENT_SETTINGS_UPDATED, s);
-      }
+      broadcastSettingsUpdate(s);
     },
     onOpenSettings: () => {
       routeManager.navigateTo('settings');
@@ -552,15 +569,14 @@ function registerIpcHandlers() {
 
   ipcMain.handle(IPC_CHANNELS.STORE_SAVE_SETTINGS, async (_event, newSettings) => {
     await store.saveSettings(newSettings);
+    applyNativeTheme(newSettings.theme);
     AutostartManager.setEnabled(newSettings.startWithWindows);
     powerManager.setKeepAwake(newSettings.keepAwake);
     if (discordRpcService) {
       await discordRpcService.onSettingsUpdated(newSettings);
     }
     trayManager?.setStartupPickerEnabled(newSettings.showLaunchPickerAtStartup !== false);
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send(IPC_CHANNELS.EVENT_SETTINGS_UPDATED, newSettings);
-    }
+    broadcastSettingsUpdate(newSettings);
   });
 
   ipcMain.handle(IPC_CHANNELS.STORE_GET_GAMES, async () => {
@@ -725,6 +741,10 @@ function registerIpcHandlers() {
     IPC_CHANNELS.BACKUP_APPLY,
     async (_event, { jsonString, mode }: { jsonString: string; mode: 'MERGE' | 'REPLACE' }) => {
       await backupService.applyImport(jsonString, mode);
+      const updatedSettings = await store.getSettings();
+      applyNativeTheme(updatedSettings.theme);
+      trayManager?.setStartupPickerEnabled(updatedSettings.showLaunchPickerAtStartup !== false);
+      broadcastSettingsUpdate(updatedSettings);
     }
   );
 

@@ -6,7 +6,7 @@
 
 *Sculpted to Life by Arnav Sharma, Discord:- Lesserkeyofsolomon*
 
-[![Release](https://img.shields.io/badge/release-v0.1.3-purple.svg)](https://github.com/nxtArnav-sharma/Hour-Forge/releases)
+[![Release](https://img.shields.io/badge/release-v0.1.3--v2-purple.svg)](https://github.com/nxtArnav-sharma/Hour-Forge/releases)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue.svg)](https://github.com/nxtArnav-sharma/Hour-Forge)
 [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6.svg)](https://www.typescriptlang.org/)
@@ -88,7 +88,7 @@ HourForge integrates directly with your already-running official Steam desktop c
 - **Steam Web API Synchronization**: Optional read-only verification that polls official Steam community servers to compare local session logs with Valve's public records.
 - **Discord Rich Presence**: Custom Discord status integration featuring a rotating Fisher-Yates shuffle bag of gaming quotes, with toggleable visibility and run duration tracking.
 - **Atomic, Portable Backup**: Schema v1 JSON export and restore enabling effortless profile and settings migration with strict zero-secret invariants.
-- **Liquid Glass Interface**: High-performance Windows 11 acrylic backdrop material, custom frameless geometry, and accessible controls.
+- **Liquid Glass Interface**: High-performance Windows 11 acrylic backdrop material supporting both Dark (Obsidian) and Light (Frosted Daylight) themes via top-right toggle switch or Settings, with custom frameless geometry and accessible controls.
 
 ---
 

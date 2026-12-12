@@ -5,6 +5,15 @@ All notable changes to HourForge are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3-v2] - 2026-12-11
+
+### Added
+- **Light & Dark Liquid Glass Theme**:
+  - Top-right pill toggle switch in `TitleBar` for instant one-click switching between Dark (Obsidian Glass) and Light (Frosted Daylight) modes.
+  - New **Appearance & Theme** card in Settings supporting **Dark**, **Light**, and **System** (follows Windows color scheme) synced live with the top-right toggle and persisted across launches and Backup v2 exports.
+  - Electron main process updates `nativeTheme.themeSource` and synchronizes theme state across both the main window and Launch Picker window.
+  - Command Palette (`Ctrl+K`) action *"Toggle Light / Dark Theme"*.
+
 ## [0.1.3] - 2026-11-21
 
 ### Added

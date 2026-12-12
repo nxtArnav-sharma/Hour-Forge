@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, LayoutDashboard, PlayCircle, Calendar, Target, Gamepad2, Users, History, Terminal, Settings, Pause, Square, Info } from 'lucide-react';
+import { Search, LayoutDashboard, PlayCircle, Calendar, Target, Gamepad2, Users, History, Terminal, Settings, Pause, Square, Info, Sun } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { CREDIT_TEXT, APP_REPO_URL } from '../../shared/credit';
 
@@ -27,6 +27,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const stopRun = useStore(state => state.stopRun);
   const pauseAll = useStore(state => state.pauseAll);
   const resumeAll = useStore(state => state.resumeAll);
+  const toggleTheme = useStore(state => state.toggleTheme);
 
   const isRunning = engineState?.status === 'RUNNING';
   const isPaused = engineState?.status === 'PAUSED';
@@ -125,6 +126,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         onClose();
       },
       shortcut: 'Ctrl+Shift+L'
+    },
+    {
+      id: 'action-toggle-theme',
+      title: 'Toggle Light / Dark Theme',
+      category: 'Actions',
+      icon: Sun,
+      action: () => {
+        const prefersLight =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: light)').matches;
+        toggleTheme(prefersLight);
+        onClose();
+      }
     },
 
     // Actions

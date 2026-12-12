@@ -10,6 +10,7 @@ import {
 } from '../../shared/models';
 import { HumanProfile, SessionLogEntry, RunMode } from '../../core/types';
 import { type NavRoute, NavRouteSchema } from '../../shared/routes';
+import { type ThemePreference, getToggledTheme, resolveEffectiveTheme } from '../../shared/theme';
 export { type NavRoute, NavRouteSchema };
 
 interface AppStoreState {
@@ -50,6 +51,8 @@ interface AppStoreState {
 
   // Store Actions
   saveSettings: (settings: AppSettings) => Promise<void>;
+  setTheme: (theme: ThemePreference) => Promise<void>;
+  toggleTheme: (systemPrefersLight: boolean) => Promise<void>;
   addGame: (game: GameEntry) => Promise<void>;
   removeGame: (appId: number) => Promise<void>;
   reorderGames: (fromIndex: number, toIndex: number) => void;
@@ -169,6 +172,10 @@ export const useStore = create<AppStoreState>((set, get) => ({
       });
 
       // Subscribe to real-time events from main process
+      window.hourforge.store.onSettingsUpdated?.(updatedSettings => {
+        set({ settings: updatedSettings });
+      });
+
       window.hourforge.engine.onStateChange(snapshot => {
         set({ engineState: snapshot });
       });
@@ -248,6 +255,22 @@ export const useStore = create<AppStoreState>((set, get) => ({
   saveSettings: async newSettings => {
     await window.hourforge.store.saveSettings(newSettings);
     set({ settings: newSettings });
+  },
+
+  setTheme: async theme => {
+    const current = get().settings;
+    if (!current) return;
+    const updated: AppSettings = { ...current, theme };
+    set({ settings: updated });
+    await window.hourforge.store.saveSettings(updated);
+  },
+
+  toggleTheme: async systemPrefersLight => {
+    const current = get().settings;
+    if (!current) return;
+    const effective = resolveEffectiveTheme(current.theme, systemPrefersLight);
+    const nextTheme = getToggledTheme(effective);
+    await get().setTheme(nextTheme);
   },
 
   addGame: async game => {

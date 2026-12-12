@@ -7,7 +7,7 @@ import { BackupService } from '../../src/main/store/backupService';
 
 describe('Version & Credit Single Source of Truth (Task 3)', () => {
   it('package.json defines a valid semver version string', () => {
-    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
   });
 
   it('CREDIT_TEXT matches canonical text exactly without drift', () => {

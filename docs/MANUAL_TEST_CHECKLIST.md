@@ -266,3 +266,14 @@ This checklist is for the user to execute with a real Steam client and account a
 - [ ] **Second Instance Focus**:
   - With HourForge open on **Games** screen, launch another instance (or shortcut).
   - Confirm existing window gains focus without resetting active route from **Games**.
+
+---
+
+## 15. Light & Dark Theme Verification (0.1.3-v2)
+- [ ] **Top-Right TitleBar Toggle**:
+  - Click the pill toggle in the top-right title bar (`Dark` <-> `Light`).
+  - Confirm entire UI transitions smoothly between Obsidian Dark and Frosted Daylight Light across all screens.
+- [ ] **Settings Appearance Synchronization**:
+  - Open **Settings** -> **Appearance & Theme**.
+  - Confirm selected mode (**Dark**, **Light**, **System**) matches the top-right toggle immediately when switched in either location.
+  - Restart HourForge and verify chosen theme persists from `settings.json`.

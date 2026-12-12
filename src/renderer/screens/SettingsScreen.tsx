@@ -20,10 +20,13 @@ import {
   FileCheck,
   X,
   Radio,
-  Info
+  Info,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { AppSettings } from '../../shared/models';
+import { ThemePreference } from '../../shared/theme';
 import { BackupPreview, AutoBackupInfo } from '../../shared/backupSchema';
 import { CREDIT_TEXT, APP_REPO_URL } from '../../shared/credit';
 import happyPheobe1x from '../assets/ads/Happy_Pheobe_80.png';
@@ -121,6 +124,13 @@ export const SettingsScreen: React.FC = () => {
   const handleDiscordModeSelect = async (mode: 'hourforge' | 'none') => {
     if (!formSettings) return;
     const updated = { ...formSettings, discordPresenceMode: mode };
+    setFormSettings(updated);
+    await saveSettings(updated);
+  };
+
+  const handleThemeSelect = async (theme: ThemePreference) => {
+    if (!formSettings) return;
+    const updated = { ...formSettings, theme };
     setFormSettings(updated);
     await saveSettings(updated);
   };
@@ -568,6 +578,69 @@ export const SettingsScreen: React.FC = () => {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Appearance & Theme */}
+        <div className="liquid-glass-card p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              {formSettings.theme === 'light' ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-purple-400" />
+              )}
+              Appearance & Theme
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 font-medium capitalize">
+              {formSettings.theme || 'dark'}
+            </span>
+          </div>
+
+          <p className="text-[11px] text-slate-400">
+            Choose Dark or Light Liquid Glass surface styling, or follow your Windows theme automatically. Syncs with the top-right toggle.
+          </p>
+
+          <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="App Theme">
+            {(
+              [
+                { id: 'dark', label: 'Dark', desc: 'Obsidian Glass', Icon: Moon },
+                { id: 'light', label: 'Light', desc: 'Frosted Daylight', Icon: Sun },
+                { id: 'system', label: 'System', desc: 'Match Windows', Icon: Monitor }
+              ] as const
+            ).map(opt => {
+              const selected = (formSettings.theme || 'dark') === opt.id;
+              const IconComp = opt.Icon;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  data-testid={`settings-theme-${opt.id}`}
+                  onClick={() => handleThemeSelect(opt.id)}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    selected
+                      ? 'bg-purple-500/15 border-purple-400/50 shadow-[0_0_16px_rgba(168,85,247,0.2)]'
+                      : 'bg-[#080B11]/60 border-white/[0.08] hover:border-purple-400/30'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <IconComp
+                      className={`w-4 h-4 ${
+                        selected
+                          ? opt.id === 'light'
+                            ? 'text-amber-400'
+                            : 'text-purple-300'
+                          : 'text-slate-400'
+                      }`}
+                    />
+                    <span className="text-xs font-semibold text-white">{opt.label}</span>
+                  </div>
+                  <span className="text-[11px] text-slate-400 block">{opt.desc}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 

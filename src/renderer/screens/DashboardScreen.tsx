@@ -320,7 +320,7 @@ export const DashboardScreen: React.FC = () => {
                   className="liquid-glass-card overflow-hidden flex flex-col"
                 >
                   {/* Game Art Banner */}
-                  <div className="h-28 relative overflow-hidden bg-slate-900/40">
+                  <div className="h-28 relative overflow-hidden bg-slate-900/40 hf-dark-scrim">
                     {game?.headerImage && (
                       <img
                         src={game.headerImage}

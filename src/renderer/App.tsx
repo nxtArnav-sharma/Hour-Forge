@@ -14,6 +14,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { OnboardingWizard } from './screens/OnboardingWizard';
 import { LaunchPickerCard } from './components/LaunchPickerCard';
 import { useStore, NavRoute } from './store/useStore';
+import { resolveEffectiveTheme } from '../shared/theme';
 
 export const App: React.FC = () => {
   const currentRoute = useStore(state => state.currentRoute);
@@ -23,6 +24,32 @@ export const App: React.FC = () => {
   const loadInitialData = useStore(state => state.loadInitialData);
 
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [systemPrefersLight, setSystemPrefersLight] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(prefers-color-scheme: light)').matches;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersLight(e.matches);
+    setSystemPrefersLight(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const effectiveTheme = resolveEffectiveTheme(settings?.theme, systemPrefersLight);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.dataset.theme = effectiveTheme;
+    root.style.colorScheme = effectiveTheme;
+    root.classList.toggle('dark', effectiveTheme === 'dark');
+    root.classList.toggle('light', effectiveTheme === 'light');
+  }, [effectiveTheme]);
 
   useEffect(() => {
     loadInitialData();
@@ -81,7 +108,7 @@ export const App: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="h-screen w-screen bg-[#080B11] flex items-center justify-center text-slate-500 font-mono text-xs">
+      <div className="h-screen w-screen liquid-glass-container flex items-center justify-center text-slate-500 font-mono text-xs">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-purple-500 animate-ping" />
           <span>Loading HourForge...</span>

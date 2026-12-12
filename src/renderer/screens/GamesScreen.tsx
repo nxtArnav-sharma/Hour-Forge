@@ -127,7 +127,7 @@ export const GamesScreen: React.FC = () => {
                 isDragging ? 'opacity-40 scale-95 border-purple-500/50' : ''
               } ${isDragOver ? 'border-cyan-400/80 shadow-[0_0_20px_rgba(6,182,212,0.4)] scale-[1.02]' : ''}`}
             >
-              <div className="h-32 bg-slate-900/60 relative overflow-hidden">
+              <div className="h-32 bg-slate-900/60 relative overflow-hidden hf-dark-scrim">
                 {/* Drag Handle */}
                 <div
                   className="absolute top-2 left-2 z-10 p-1.5 bg-black/60 rounded-lg text-slate-400 group-hover:text-white cursor-grab active:cursor-grabbing backdrop-blur-sm transition-opacity"
