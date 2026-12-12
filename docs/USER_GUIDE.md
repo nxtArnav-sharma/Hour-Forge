@@ -1,4 +1,4 @@
-# HourForge 0.2.1 user guide
+# HourForge 0.2.2 user guide
 
 ## 1. Install on Windows
 
@@ -6,14 +6,14 @@ Run the x64 installer, choose a folder and select **Open HourForge**. The Window
 
 ### Updates
 
-Install v0.2.1 manually if you have an earlier version. HourForge checks GitHub Releases at launch and every six hours. To check immediately, go to **Settings → About HourForge → Check now**.
+Install the current release manually if you use v0.2.0 or earlier. HourForge checks GitHub Releases at launch and every six hours. To check immediately, go to **Settings → About HourForge → Check now**.
 
 A verified update installs when you choose **Quit** in the tray. Closing the window alone keeps the app running. To install sooner, stop active runs and select **Restart to update**. If verification fails, HourForge blocks installation. An ordinary source commit does not trigger an update.
 
 ## 2. First session
 
 1. Choose **Next**. Pick a default session profile. Windows startup is optional.
-2. Open the library and choose **Add game**. Paste a Steam store URL or enter its numeric App ID. Check the result before adding it.
+2. Open the library and choose **Add game**. Start typing a name. Select a suggestion or use the arrow keys and Enter. HourForge records the Steam App ID automatically. A numeric App ID or Steam store link also works. Suggestions use Steam’s English US storefront.
 3. Sign in to the Steam desktop client before starting a run. HourForge uses that session. Steam may show your account as in-game.
 4. Choose **New run**. Select games and a schedule, check the preview, then choose **Start run**. The editor waits for you. Only the startup Launch Picker has a countdown.
 5. Use Dashboard to pause, resume or stop. Close the window to keep HourForge in the tray. Use the tray menu to quit.
@@ -223,7 +223,7 @@ HourForge provides a versioned, portable backup and restore engine to safely pro
 
 ## 11. Tray, Discord and privacy
 
-The orange hourglass has no dot when idle. Blue means connecting, green means playing, lilac means resting, yellow means blocked and red means an error. Open the dashboard for details.
+The black and gold hourglass has no dot when idle. Blue means connecting, green means playing, lilac means resting, yellow means blocked and red means an error. Open the dashboard for details.
 
 In **Settings**, choose **Keep my usual Discord status** to disable HourForge presence. When enabled, Discord may display game names and elapsed time. During a run, one tagline appears at a time and changes every minute. Review exported logs before sharing. The built-in redaction covers common IDs, credentials and user paths.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 · 2026-12-12
+
+- Find games by name with live Steam suggestions, artwork and App IDs. Use arrow keys and Enter or click a result to add it.
+- Keep direct Steam link and numeric ID entry. Existing games are marked in the results.
+- Replace the app, tray, setup and uninstaller icons with the new hourglass. Refresh the README and previews.
+
 ## 0.2.1 · 2026-12-12
 
 - Rotate Discord taglines every minute and clear finished activity.

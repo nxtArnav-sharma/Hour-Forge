@@ -1,7 +1,7 @@
 import type { UpdateStatus } from '../shared/update';
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC_CHANNELS } from '../shared/channels';
-import { AppSettings, CatchUpGoal, GameEntry, GoalPacingReport, RunStateSnapshot, SteamHoursSnapshot } from '../shared/models';
+import { SteamSuggestion, AppSettings, CatchUpGoal, GameEntry, GoalPacingReport, RunStateSnapshot, SteamHoursSnapshot } from '../shared/models';
 import { HumanProfile, SessionLogEntry, RunMode } from '../core/types';
 import { BackupPreview, AutoBackupInfo } from '../shared/backupSchema';
 import { NavRoute } from '../shared/routes';
@@ -47,7 +47,8 @@ export interface HourForgeApi {
     onSettingsUpdated: (callback: (settings: AppSettings) => void) => () => void;
   };
   steam: {
-    resolveApp: (appIdOrUrl: string) => Promise<any>;
+    searchApps: (term: string) => Promise<SteamSuggestion[]>;
+    resolveApp: (appIdOrUrl: string) => Promise<GameEntry | null>;
     addFreeLicense: (appId: number) => Promise<void>;
     getClientStatus: () => Promise<{
       isInstalled: boolean;
@@ -158,6 +159,7 @@ const api: HourForgeApi = {
     }
   },
   steam: {
+    searchApps: term => ipcRenderer.invoke(IPC_CHANNELS.STEAM_SEARCH_APPS, term),
     resolveApp: input => ipcRenderer.invoke(IPC_CHANNELS.STEAM_RESOLVE_APP, input),
     addFreeLicense: appId => ipcRenderer.invoke(IPC_CHANNELS.STEAM_ADD_FREE_LICENSE, appId),
     getClientStatus: () => ipcRenderer.invoke(IPC_CHANNELS.STEAM_GET_CLIENT_STATUS),

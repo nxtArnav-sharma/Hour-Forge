@@ -25,6 +25,7 @@ export const IPC_CHANNELS = {
   STORE_GET_HISTORY: 'store:get-history',
 
   // Steam & Client
+  STEAM_SEARCH_APPS: 'steam:search-apps',
   STEAM_RESOLVE_APP: 'steam:resolve-app',
   STEAM_ADD_FREE_LICENSE: 'steam:add-free-license',
   STEAM_GET_CLIENT_STATUS: 'steam:get-client-status',

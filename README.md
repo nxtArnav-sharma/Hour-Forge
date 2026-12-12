@@ -1,211 +1,77 @@
+<p align="center"><img src="build/icon.png" width="92" height="92" alt="HourForge hourglass"></p>
+
 # HourForge
 
-<div align="center">
+A Windows tray app for scheduling Steam sessions, planning breaks, and tracking playtime.
 
-**Autonomous Windows system tray supervisor and humanized Steam playtime scheduler.**
+[Download v0.2.2 for Windows x64](https://github.com/nxtArnav-sharma/Hour-Forge/releases/download/v0.2.2/HourForge-Setup-0.2.2.exe) · [Release notes and checksum](https://github.com/nxtArnav-sharma/Hour-Forge/releases/tag/v0.2.2) · [User guide](docs/USER_GUIDE.md)
 
-*Sculpted to Life by Arnav Sharma, Discord:- Lesserkeyofsolomon*
+![HourForge dashboard with simulated playtime](docs/preview/Dashboard.png)
 
-[![Release](https://img.shields.io/badge/release-v0.2.1-orange.svg)](https://github.com/nxtArnav-sharma/Hour-Forge/releases)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue.svg)](https://github.com/nxtArnav-sharma/Hour-Forge)
-[![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6.svg)](https://www.typescriptlang.org/)
-[![Electron](https://img.shields.io/badge/framework-Electron%2033-47848F.svg)](https://www.electronjs.org/)
+## Add a game by name
 
-</div>
+Open **Library → Add game** and start typing. HourForge searches Steam as you type. Each result shows the game title, artwork when available, and its App ID.
 
----
+Choose **Add** on the right game, or use the arrow keys and press **Enter**. HourForge saves the Steam App ID automatically. Games you already added show **In library**. Steam store links and numeric App IDs still work.
 
-![HourForge dashboard with simulated data](docs/preview/Dashboard.png)
+![Live Steam suggestions for Portal](docs/preview/SteamSearch.png)
 
-[Download for Windows x64](https://github.com/nxtArnav-sharma/Hour-Forge/releases/download/v0.2.1/HourForge-Setup-0.2.1.exe) · [Architecture diagram](docs/architecture.png) · [Local build notes](docs/LOCAL_BUILD.md)
+Search uses Steam’s English-language US storefront. Availability can vary by region. Adding a game to HourForge does not purchase it or grant a Steam license.
 
-## Table of Contents
-- [Overview](#overview)
-- [How It Works](#how-it-works)
-- [Key Features](#key-features)
-- [Operating Modes](#operating-modes)
-- [Rhythm Profiles](#rhythm-profiles)
-- [Architecture & Low-Power Design](#architecture--low-power-design)
-- [Security & Privacy Design](#security--privacy-design)
-- [Notes and risks](#notes-and-risks)
-- [Installation](#installation)
-- [Building from Source](#building-from-source)
-- [Testing](#testing)
-- [Author & Credits](#author--credits)
-- [License](#license)
+## Start a session
 
----
+1. Sign in to the Steam desktop client. HourForge uses your existing session.
+2. Open **New run**, choose a mode and select your games.
+3. Pick a profile, review the timeline and choose **Start run**.
+4. Use **Dashboard** to pause, resume or stop. Closing the window leaves HourForge running in the tray. Choose **Quit** from the tray to exit.
 
-## Overview
+| Mode | Use it to |
+| --- | --- |
+| Quota | Stop each game at its target hours |
+| Catch-up | Work toward a deadline within daily limits |
+| Single | Follow a repeating schedule for one game |
+| Multi-game | Schedule several games independently |
+| Custom | Set a repeating sequence of play periods and breaks |
 
-**HourForge** is an autonomous Windows desktop supervisor designed to simulate authentic human gameplay patterns on Steam without requiring users to run resource-heavy 3D game engines.
+[Active session preview](docs/preview/Active.png) · [Launch Picker preview](docs/preview/picker.png)
 
-Unlike raw idle bots that accumulate 24/7 continuous playtime—creating suspicious spikes that can trigger anti-cheat flags or profile suspicion—HourForge acts as an intelligent supervisor. It models realistic play sessions, organic break intervals, sleep schedules, and daily caps, keeping your Steam profile natural and balanced.
+## Tracking and controls
 
-HourForge integrates directly with your already-running official Steam desktop client via local Steamworks IPC. **It never handles, asks for, or stores your Steam password or account login credentials.**
+- **Dashboard** shows seven or thirty days of activity. Local session totals can differ from Steam. Add a Steam Web API key in Settings for optional comparisons.
+- **History** filters sessions by name, App ID or source. Export matching rows to CSV.
+- **Settings** controls Windows startup, themes, backups and Discord presence. During a run, Discord can show game names, elapsed time and a tagline that changes every minute.
+- Press **Ctrl+K** for commands, **Ctrl+Shift+L** for the Launch Picker, or **1–9** to switch screens.
 
----
+## Installation and updates
 
-## How It Works
+Use Windows 10 or 11 x64. The installer is unsigned by Windows Authenticode. Check its SHA-256 against the release checksum before opening it. Back up settings and history before a manual upgrade.
 
-```
-                                      +-------------------------------+
-                                      |      Windows System Tray      |
-                                      +---------------+---------------+
-                                                      |
-                                                      v
-+-------------------------------+     +---------------+---------------+     +-------------------------------+
-|      React dashboard          |     |    Main Process (Supervisor)  |     |      Atomic Store (Data)      |
-|  React 18 + Tailwind + Lucide | <-> | - State Machine & Routing     | <-> | - atomicStore.ts              |
-|  Acrylic / DWM Frameless      |     | - Zod Run Validation          |     | - Backup & Restore (Schema v2)|
-+-------------------------------+     | - Discord RPC Service         |     +-------------------------------+
-                                      +---------------+---------------+
-                                                      |
-                                      +---------------+---------------+
-                                      |     Core Scheduling Engine    |
-                                      | - Gaussian Session Lengths    |
-                                      | - Poisson Break Intervals     |
-                                      | - Daily Hour Cap Pacing       |
-                                      +---------------+---------------+
-                                                      |
-                                      +---------------+---------------+
-                                      |   SteamClientBackend Manager  |
-                                      +---------------+---------------+
-                                                      |
-                                                      v
-                                      +-------------------------------+
-                                      | Official Steam Desktop Client |
-                                      +-------------------------------+
-```
+**Already on v0.2.1?** Open **Settings → About HourForge → Check now**, or let HourForge check on launch and every six hours. It verifies signed update metadata and the download checksum. Choose **Restart to update** while idle, or **Quit** from the tray to install automatically. Versions through v0.2.0 need a manual upgrade.
 
-1. **Local Steamworks Bridge**: HourForge launches lightweight, isolated helper processes that attach to your running Steam desktop client. Steam registers you as "In-Game" natively.
-2. **Autonomous Supervisor**: The core engine alternates active play sessions and natural rest periods using seeded pseudo-random distribution models.
-3. **Tray Daemon**: Minimizing or closing the window collapses HourForge into the Windows notification tray, halting renderer render trees and reducing CPU overhead to <0.05%.
+## Privacy
 
----
+Steam may show you as in-game while a session runs. Searches send your query to the Steam Store. HourForge does not ask for your Steam password or Steam Guard codes. Select **Keep my usual Discord status** to disable Discord presence. Review diagnostic exports before sharing.
 
-## Key Features
+## Development
 
-- **Human Playtime Pacing**: Simulates genuine gaming habits using configurable Gaussian playtime distributions and Poisson rest intervals.
-- **Goal-Oriented Catch-Up Planning**: Automatically recalculates required daily grinding hours based on target milestones and hard deadlines, incorporating an automatic 1-day safety buffer.
-- **Steam Web API Synchronization**: Optional read-only verification that polls official Steam community servers to compare local session logs with Valve's public records.
-- **Discord Rich Presence** rotates the tagline every minute while retaining the session timer. Choose either illustrated visibility option in Settings.
-- **Automatic updates** check the latest stable GitHub Release on startup and every six hours. Verified downloads install on tray quit. Users of 0.2.0 and earlier must install 0.2.1 manually once.
-- **Atomic, Portable Backup**: Schema v1 JSON export and restore enabling effortless profile and settings migration with strict zero-secret invariants.
-- **Appearance** — Charcoal and warm ivory themes, a system option and reduced-motion support.
+Use Node.js 20+ and npm on Windows. The React renderer communicates with Electron through a preload bridge. The main process manages scheduling, local JSON files, Steam helpers and updates.
 
----
-
-## Operating Modes
-
-| Mode | Description | Track Limit | Behavior |
-| :--- | :--- | :--- | :--- |
-| **`SINGLE`** | Single Game Open-Ended | Exactly 1 | Executes standard daily human schedule without an end quota. Continues until manually stopped. |
-| **`MULTI`** | Alternating Rotation | 2 to 10 | Rotates across multiple games across successive sessions, ensuring diverse library activity. |
-| **`DEDICATED`** | Target Quota Accumulator | 1 to 10 | Farms an exact number of hours per game (e.g. 10.0h) and terminates automatically when finished. |
-| **`CATCHUP`** | Dynamic Deadline Pacing | 1 to 10 | Calculates dynamic daily quotas to reach milestones before deadlines, adjusting for PC-off time. |
-| **`CUSTOM`** | Custom Step Patterns | 1 to 10 | Executes arbitrary sequences of play and rest steps (exact or variable) with cyclic repeats, optional daily caps, and active windows. |
-
----
-
-## Rhythm Profiles
-
-HourForge ships with 6 behavioral presets calibrated to reflect real-world gamer habits:
-
-- **Regular**: Balanced everyday player. Active window 09:00–02:00, daily cap 12 hours, realistic 60–120 minute sessions with 15–30 minute pauses.
-- **Casual**: Light gaming sessions. Active window 17:00–23:00, daily cap 4 hours, frequent breaks.
-- **Night Owl**: Evening-to-dawn schedule. Active window 21:00–05:00, late-night play blocks.
-- **Marathon**: Extended multi-hour weekend gaming sessions with longer rest pauses.
-- **Hardcore**: High daily playtime ceiling for dedicated grinders while maintaining minimal rest floors.
-- **Fast Test**: Accelerated timing profile specifically calibrated for automated test suites and simulation checks.
-
----
-
-## Architecture & Low-Power Design
-
-HourForge was engineered with strict Windows resource constraints:
-
-- **Process Lifecycle**: When the window is hidden to the system tray, Electron window instances are cleanly managed and UI timers are suspended. Hidden-to-tray CPU drops to **<0.05%** and memory consumption is kept minimal.
-- **Helper Process Safety**: Helper processes are launched strictly from HourForge's install directory, validated before spawn, and verified before termination (`verifyIsHourForgeHelper`). Unrelated processes are never touched.
-- **Zero Polling UI**: Event-driven IPC channels synchronize engine states to the React store only when active, eliminating unnecessary background rendering loops.
-
----
-
-## Security & Privacy Design
-
-HourForge observes the following privacy and operational principles:
-
-1. **No Password Storage**: HourForge never requests, stores, or transmits your Steam account username or password.
-2. **Strict External URL Whitelist**: The main process restricts `shell.openExternal` exclusively to the official GitHub repository and Valve's official API key registration page. Arbitrary URL redirects and non-HTTPS protocols are completely rejected.
-3. **Zero Secret Persistence**: Exported backup files (JSON) contain profiles, games, and history—never personal secrets, passwords, or session tokens.
-4. **Deterministic Testing**: The entire test suite uses injected mock clocks, deterministic RNG seeds, and fake backend adapters to produce consistent test runs.
-
----
-
-## Notes
-
-- **Affiliation**: HourForge is an independent open-source project and is not affiliated with, endorsed by, or associated with Valve, Kuro Games, Hotta Studio, Impressions or Discord.
-- **Terms of Service**: HourForge is provided for personal scheduling and testing. It does not change or affect any data on Steam except user playtime.
-
----
-
-## Installation
-
-Use the [published releases](https://github.com/nxtArnav-sharma/Hour-Forge/releases) or build the Windows installer locally. The 0.2.1 installer is unsigned. Check its SHA-256 checksum before opening it. See the [user guide](docs/USER_GUIDE.md) for first-run setup and upgrade details.
-
-## Building from Source
-
-### Prerequisites
-- Windows 10 (version 1809+) or Windows 11 (x64)
-- Node.js 20.x or higher
-- npm 10.x or higher
-
-### Build Steps
 ```powershell
-# Clone the repository
-git clone https://github.com/nxtArnav-sharma/Hour-Forge.git
-cd Hour-Forge
-
-# Install exact pinned dependencies
 npm ci
-
-# Compile TypeScript and bundle with Vite
+npm run typecheck
+npm test
 npm run build
-
-# Package NSIS Windows installer
 npm run dist
 ```
 
-Packaged executables and setup files are output to `release/`.
+The installer and unpacked app appear in `release/`. To regenerate icons and installer artwork from [the original logo](assets/icon-source.png), run `npm run brand` with Python, Pillow and Segoe UI installed.
 
----
+[Architecture](docs/architecture.png) · [Build and release signing](docs/LOCAL_BUILD.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/nxtArnav-sharma/Hour-Forge/issues)
 
-## Testing
+## Credits
 
-HourForge maintains a comprehensive suite of automated unit, integration, and security tests:
+Sculpted to Life by Arnav Sharma, Discord:- Lesserkeyofsolomon
 
-```powershell
-# Run type checking
-npm run typecheck
+HourForge is an independent project unaffiliated with Valve or Discord. Game names and artwork belong to their respective owners.
 
-# Run complete Vitest suite
-npm test
-```
-
----
-
-## Author & Credits
-
-**HourForge** was designed and developed by:
-- **Author**: Arnav Sharma
-- **Discord**: `Lesserkeyofsolomon`
-- **Repository**: [https://github.com/nxtArnav-sharma/Hour-Forge](https://github.com/nxtArnav-sharma/Hour-Forge)
-- **Bug Reports**: [GitHub Issues](https://github.com/nxtArnav-sharma/Hour-Forge/issues)
-
----
-
-## License
-
-This project is licensed under the **Apache License, Version 2.0**.  
-See the [LICENSE](LICENSE) file for the full license text.
+[Apache License 2.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

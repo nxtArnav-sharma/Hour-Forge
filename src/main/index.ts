@@ -12,7 +12,7 @@ import { TrayManager } from './tray';
 import { NotificationManager, ToastType, getRouteForToast } from './notify';
 import { AutostartManager } from './autostart';
 import { PowerManager } from './power';
-import { resolveSteamApp, parseAppId } from './steam/storeApi';
+import { resolveSteamApp, parseAppId, searchSteamApps } from './steam/storeApi';
 import { SteamDetector } from './steam/steamDetector';
 import { SteamClientBackend } from './steam/steamClientBackend';
 import { SteamHoursService } from './steam/steamHoursService';
@@ -640,6 +640,8 @@ function registerIpcHandlers() {
   });
 
   // Steam & Client Handlers
+  ipcMain.handle(IPC_CHANNELS.STEAM_SEARCH_APPS, (_event, term: unknown) => searchSteamApps(term));
+
   ipcMain.handle(IPC_CHANNELS.STEAM_RESOLVE_APP, async (_event, input: string) => {
     const appId = parseAppId(input);
     if (!appId) return null;

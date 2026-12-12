@@ -174,3 +174,14 @@ html[data-theme=light] .hero .text-amber-300 {color:#ffcb72}
 html[data-theme=light] .hero .text-emerald-300 {color:#8bf4cc}
 html[data-theme=light] .hero .text-rose-300 {color:#ffafbc}
 html[data-theme=light] .hero button:hover {filter:brightness(1.08)}
+
+.steam-picker {
+  width:min(540px,90vw);margin:auto;padding:24px;max-height:90vh;
+  border:1px solid var(--edge);border-radius:16px;background:var(--panel);color:var(--ink);
+  box-shadow:0 20px 64px #0004;
+}
+.steam-picker::backdrop {background:rgb(6 7 10 / .62);backdrop-filter:blur(3px)}
+.steam-picker [role=option] {display:flex;align-items:center;gap:14px;padding:10px;border-radius:9px;cursor:pointer}
+.steam-picker [aria-selected=true] {background:var(--soft)}
+.steam-picker [role=option]>span:last-child {color:var(--accent)}
+.steam-picker [aria-disabled=true] {opacity:.68;cursor:default}

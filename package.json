@@ -1,6 +1,6 @@
 {
   "name": "hourforge",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "license": "Apache-2.0",
   "private": true,
   "description": "Autonomous Steam playtime keeper and humanized scheduler",
@@ -36,7 +36,8 @@
       "dist/**/*",
       "THIRD_PARTY_NOTICES.md",
       "LICENSE",
-      "package.json"
+      "package.json",
+      "build/icon.ico"
     ],
     "asarUnpack": [
       "dist/main/steamHelper.js",

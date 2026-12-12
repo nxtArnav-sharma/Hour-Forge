@@ -1,4 +1,4 @@
-"""Generate HourForge artwork from scratch. Run from repo root with Pillow."""
+"""Package the supplied HourForge logo and generate installer artwork. Run from repo root with Pillow."""
 from PIL import Image, ImageDraw, ImageFont
 import random
 from pathlib import Path
@@ -9,24 +9,27 @@ build = Path('build')
 rng = random.Random(23)
 ink = '#17191e'
 
-def mark(size):
-    image = Image.new('RGBA',(1024,1024))
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((0,0,1023,1023),222,'#ff783e')
-    # Two interlocking pieces. Slanted cut through the waist.
-    for path in [[(192,193),(832,193),(832,310),(466,619),(466,480),(305,345),(192,345)],
-                 [(832,831),(192,831),(192,714),(558,405),(558,544),(719,679),(832,679)]]:
-        draw.polygon(path,ink)
-    draw.polygon([(380,713),(512,605),(644,713)],'#ffb170')
-    return image.resize((size,size), Image.Resampling.LANCZOS)
+# Retain the original transparent PNG. Ignore nearly invisible speckles
+# when fitting the design to the small Windows icon sizes.
+source = Image.open('assets/icon-source.png').convert('RGBA')
+bounds = source.getchannel('A').point(lambda a: 255 if a > 80 else 0).getbbox()
+symbol = source.crop(bounds)
 
-for file,size in [('assets/icon-source.png',1024),('build/icon-512.png',512),('build/icon.png',256),(assets/'mark.png',96)]:
+def mark(size):
+    tile = Image.new('RGBA', (1024, 1024))
+    ImageDraw.Draw(tile).rounded_rectangle((0, 0, 1023, 1023), 215, '#fff5e4')
+    emblem = symbol.copy()
+    emblem.thumbnail((850, 850), Image.Resampling.LANCZOS)
+    tile.alpha_composite(emblem, ((1024-emblem.width)//2, (1024-emblem.height)//2))
+    return tile.resize((size, size), Image.Resampling.LANCZOS)
+
+for file,size in [('build/icon-512.png',512),('build/icon.png',256),(assets/'mark.png',96)]:
     mark(size).save(file)
 mark(256).save(build/'icon.ico',sizes=[(s,s) for s in (16,20,24,32,40,48,64,128,256)])
 for state,color in dict(idle=None,playing='#4debab',blocked='#ffcb45',error='#ff4555',connecting='#87bcff',resting='#eda8ff').items():
     icon=mark(256)
     if color:
-        ImageDraw.Draw(icon).ellipse((136,136,255,255),color,ink,16)
+        ImageDraw.Draw(icon).ellipse((157,157,255,255),color,ink,12)
     for n in (16,20,24,32):
         icon.resize((n,n),Image.Resampling.LANCZOS).save(build/f'tray/tray-{state}-{n}.png')
 

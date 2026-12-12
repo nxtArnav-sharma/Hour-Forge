@@ -114,6 +114,12 @@ export interface GoalPacingReport {
   status: GoalStatus;
 }
 
+export interface SteamSuggestion {
+  appId: number;
+  name: string;
+  thumbnail?: string;
+}
+
 export interface GameEntry {
   appId: number;
   name: string;
