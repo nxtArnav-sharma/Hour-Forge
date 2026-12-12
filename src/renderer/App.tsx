@@ -5,7 +5,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { NewRunScreen } from './screens/NewRunScreen';
 import { PlanScreen } from './screens/PlanScreen';
-import { GoalsScreen } from './screens/GoalsScreen';
+
 import { GamesScreen } from './screens/GamesScreen';
 import { ProfilesScreen } from './screens/ProfilesScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
@@ -15,6 +15,8 @@ import { OnboardingWizard } from './screens/OnboardingWizard';
 import { LaunchPickerCard } from './components/LaunchPickerCard';
 import { useStore, NavRoute } from './store/useStore';
 import { resolveEffectiveTheme } from '../shared/theme';
+
+const GoalsScreen = React.lazy(() => import('./screens/GoalsScreen').then(m=>({default:m.GoalsScreen})));
 
 export const App: React.FC = () => {
   const currentRoute = useStore(state => state.currentRoute);
@@ -91,7 +93,7 @@ export const App: React.FC = () => {
       }
 
       const targetRoute = routeMap[e.key];
-      if (!isPaletteOpen && targetRoute) {
+      if (!isPaletteOpen && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && targetRoute) {
         e.preventDefault();
         navigate(targetRoute);
       }
@@ -110,7 +112,7 @@ export const App: React.FC = () => {
     return (
       <div className="h-screen w-screen liquid-glass-container flex items-center justify-center text-slate-500 font-mono text-xs">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-purple-500 animate-ping" />
+          <div className="w-2 h-2 rounded-full bg-ember-500 " />
           <span>Loading HourForge...</span>
         </div>
       </div>
@@ -129,11 +131,11 @@ export const App: React.FC = () => {
       ) : (
         <div className="flex-1 flex overflow-hidden relative z-10">
           <NavRail />
-          <main className="flex-1 flex flex-col overflow-hidden bg-transparent">
+          <main key={currentRoute} className="min-w-0 flex-1 flex flex-col overflow-hidden bg-transparent">
             {currentRoute === 'dashboard' && <DashboardScreen />}
             {currentRoute === 'new-run' && <NewRunScreen />}
             {currentRoute === 'plan' && <PlanScreen />}
-            {currentRoute === 'goals' && <GoalsScreen />}
+            {currentRoute === 'goals' && <React.Suspense fallback={<p className="p-6">Loading goals…</p>}><GoalsScreen /></React.Suspense>}
             {currentRoute === 'games' && <GamesScreen />}
             {currentRoute === 'profiles' && <ProfilesScreen />}
             {currentRoute === 'history' && <HistoryScreen />}

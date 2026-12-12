@@ -570,7 +570,7 @@ function registerIpcHandlers() {
   ipcMain.handle(IPC_CHANNELS.STORE_SAVE_SETTINGS, async (_event, newSettings) => {
     await store.saveSettings(newSettings);
     applyNativeTheme(newSettings.theme);
-    AutostartManager.setEnabled(newSettings.startWithWindows);
+    if (!isSimMode) AutostartManager.setEnabled(newSettings.startWithWindows);
     powerManager.setKeepAwake(newSettings.keepAwake);
     if (discordRpcService) {
       await discordRpcService.onSettingsUpdated(newSettings);
@@ -640,10 +640,12 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle(IPC_CHANNELS.STEAM_GET_CLIENT_STATUS, async () => {
+    if (isSimMode) return { isInstalled: true, isRunning: true, isLoggedOn: true, personaName: 'Demo' };
     return steamDetector.getStatus();
   });
 
   ipcMain.handle(IPC_CHANNELS.STEAM_LAUNCH_CLIENT, async () => {
+    if (isSimMode) return false;
     return steamDetector.launchSteam(false);
   });
 

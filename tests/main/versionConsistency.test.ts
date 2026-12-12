@@ -36,7 +36,6 @@ describe('Version & Credit Single Source of Truth (Task 3)', () => {
   it('NavRail.tsx renders CREDIT_TEXT as title and info tooltip', () => {
     const navRailSrc = fs.readFileSync(path.join(__dirname, '../../src/renderer/components/NavRail.tsx'), 'utf-8');
     expect(navRailSrc).toContain('title={CREDIT_TEXT}');
-    expect(navRailSrc).toContain('Sculpted to Life by Arnav Sharma');
-    expect(navRailSrc).toContain('Discord:- Lesserkeyofsolomon');
+    expect(navRailSrc).toContain('>{CREDIT_TEXT}</span>');
   });
 });

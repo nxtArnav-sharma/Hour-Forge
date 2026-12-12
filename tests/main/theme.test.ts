@@ -40,7 +40,7 @@ describe('Light & Dark Theme Support (0.1.3-v2)', () => {
     const initial = await store.getSettings();
     expect(initial.theme).toBe('dark');
 
-    await store.saveSettings({ ...initial, theme: 'light' });
+    await store.saveSettings({ ...initial, preferredProfileId: 'casual', theme: 'light' });
     const reloadedStore = new AtomicStore(tempDir);
     const reloadedSettings = await reloadedStore.getSettings();
     expect(reloadedSettings.theme).toBe('light');
@@ -50,7 +50,7 @@ describe('Light & Dark Theme Support (0.1.3-v2)', () => {
     const store = new AtomicStore(tempDir);
     await store.initialize();
     const initial = await store.getSettings();
-    await store.saveSettings({ ...initial, theme: 'light' });
+    await store.saveSettings({ ...initial, preferredProfileId: 'casual', theme: 'light' });
 
     const backupSvc = new BackupService({ store, appVersion: '0.1.3-v2' });
     const { jsonString } = await backupSvc.exportBackup(false);
@@ -62,6 +62,7 @@ describe('Light & Dark Theme Support (0.1.3-v2)', () => {
     await backupSvc.applyImport(jsonString, 'REPLACE');
     const restored = await store.getSettings();
     expect(restored.theme).toBe('light');
+    expect(restored.preferredProfileId).toBe('casual');
   });
 
   it('exposes accessible top-right toggle in TitleBar and theme controls in SettingsScreen', () => {

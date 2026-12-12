@@ -1,48 +1,28 @@
-# HourForge User Guide (v0.1.0-Alpha)
+# HourForge 0.2.0 user guide
 
-**HourForge** is an autonomous Windows tray supervisor and humanized Steam playtime scheduler. It connects directly to the **official Steam Desktop Client** on your PC using lightweight background helper processes (`steamworks.js`), accumulating verified Steam playtime unattended without entering your Steam password, storing credentials, or handling Steam Guard 2FA codes.
+## 1. Install on Windows
 
-Steam displays the game as running with the green/blue **Stop** button in your official Steam Library, and your Steam Community profile displays **"In-Game"**.
+Run the x64 installer, choose a folder and select **Open HourForge**. The Windows build is unsigned. Check the supplied SHA-256 checksum before opening it. Back up your settings and session history before upgrading.
 
----
+## 2. First session
 
-## 1. System Requirements & Installation
+1. Choose **Next**. Pick a default session profile. Windows startup is optional.
+2. Open the library and choose **Add game**. Paste a Steam store URL or enter its numeric App ID. Check the result before adding it.
+3. Sign in to the Steam desktop client before starting a run. HourForge uses that session. Steam may show your account as in-game.
+4. Choose **New run**. Select games and a schedule, check the preview, then choose **Start run**. The editor waits for you. Only the startup Launch Picker has a countdown.
+5. Use Dashboard to pause, resume or stop. Close the window to keep HourForge in the tray. Use the tray menu to quit.
 
-- **Operating System**: Windows 10 (1809+) or Windows 11 (64-bit x64).
-- **Prerequisites**: Official Steam Desktop Client installed and signed in.
-- **Installer**: Run `HourForge-Setup-0.1.1.exe`.
-  - Installs locally into `%LOCALAPPDATA%\Programs\HourForge`.
-  - Does **not** require UAC administrator elevation.
-  - Automatically creates Start Menu and Desktop shortcuts.
+Use **Ctrl+K** to find commands, **1–9** to navigate, and **Ctrl+Shift+L** to open the Launch Picker. Search the library by name or ID. Drag a game to reorder it.
 
----
+## 3. Operating modes
 
-## 2. Getting Started & Initial Configuration
-
-### First-Run Onboarding
-1. Launch HourForge from the Start Menu or Desktop.
-2. Complete the 4-step onboarding wizard:
-   - **Steam Desktop Connection**: HourForge automatically detects your running Steam client via the Windows Registry and reports `Connected as <YourPersonaName>`. If Steam is closed, click **Open Steam** to start it silently. Zero passwords or 2FA codes required.
-   - **Target Games**: Add your preferred Steam games (e.g., *Wuthering Waves* App ID `3513350`, *Neverness to Everness* App ID `4508340`).
-   - **Rhythm Profile**: Choose an initial profile (Regular, Casual, or Grinder).
-   - **Windows Startup**: Enable "Start with Windows" for silent unattended logon execution.
-
-### Automatic Clean Upgrade
-When HourForge launches or upgrades from an earlier build, any legacy credentials file (`credentials.bin`) is securely overwritten with random bytes and unlinked, legacy ASF files and directories are completely wiped, and stored account credentials are removed.
-
----
-
-## 3. Operating Modes
-
-HourForge supports three operational scheduling modes:
-
-| Mode | Description | Typical Use Case |
-| :--- | :--- | :--- |
-| **Single Game (Open)** | Continuously runs exactly one selected game according to human rhythm intervals. Displays today's credited hours (`X.Xh today (Open-ended)`). | Ongoing passive playtime accumulation for a primary main game. |
-| **Dedicated (Quota)** | Schedules exact target playtime (hh:mm) for each selected game. Once all quotas are reached, the run finishes and helper processes cleanly shut down. | Completing a specific playtime goal on multiple games. |
-| **Multi-Game (Alternating)**| Manages multiple tracks concurrently with non-conflicting human rhythms, switching between active games. | Leveling hours across a collection of titles. |
-
----
+| Mode | Behavior |
+|---|---|
+| Quota | Stop at the target hours you enter for each game. |
+| Catch-up | Apply daily quotas for saved goals. |
+| Single | Repeat one game's schedule. |
+| Multi-game | Use independent schedules for several games. |
+| Custom | Define a cycle of play and rest periods. |
 
 ## 4. Steam Desktop Client Helper Architecture
 
@@ -97,19 +77,11 @@ HourForge is designed for silent, low-resource background operation:
 
 ---
 
-## 7. Liquid Glass Design System & Window Composition
+## 7. Viewing activity
 
-HourForge features a high-performance **Liquid Glass** user interface designed for Windows 11 and Windows 10:
+Dashboard shows seven or thirty local calendar days. A completed session counts toward its start date. Hover a bar for its duration. Local totals can differ from Steam. Use **History** to search by game, App ID or source and export the matching rows as CSV.
 
-- **Windows 11 DWM Acrylic Backdrop**: The main window uses native DWM acrylic composition (`backgroundMaterial: 'acrylic'`) with hardware-accelerated desktop blur and native window corner rounding.
-- **Windows 10 Compatibility**: On Windows 10, the app smoothly falls back to a deep space translucent glass gradient (`#080B11` with radial atmospheric lighting).
-- **Zero-CPU Idle Architecture**:
-  - CSS `backdrop-filter` is restricted to large structural surfaces (TitleBar, NavRail, Modals), completely avoiding composition overhead in scrollable lists.
-  - Background lighting uses static CSS radial gradients rather than continuous GPU frame repaints, maintaining near-zero CPU (<0.1%) when idle or minimized to tray.
-  - Animations respect the system `prefers-reduced-motion` setting.
-- **Luminous Glass Surfaces**: Frosted translucent cards (`rgba(18, 25, 40, 0.65)`), 1px specular highlight borders, glowing neon rim lights, and gradient glass buttons.
-
----
+Choose charcoal, warm ivory or the system theme in **Settings**. The title-bar button switches between dark and light. Account details stay hidden in Settings until you choose **Reveal account**.
 
 ## 8. Troubleshooting & FAQ
 
@@ -243,71 +215,12 @@ HourForge provides a versioned, portable backup and restore engine to safely pro
 
 ---
 
-## 11. Tray Icon & Status Indicators (Milestone M13a)
+## 11. Tray, Discord and privacy
 
-HourForge displays an official glowing hourglass icon in your Windows notification area (system tray), featuring real-time status dots with dark contrast halos for high visibility across Dark, Light, and Mica taskbars:
+The orange hourglass has no dot when idle. Blue means connecting, green means playing, lilac means resting, yellow means blocked and red means an error. Open the dashboard for details.
 
-| State | Dot Color | Meaning |
-|---|---|---|
-| **Idle** | Slate Grey (`#94A3B8`) | Engine stopped or paused; ready for tasks |
-| **Connecting** | Cyan Blue (`#38BDF8`) | Establishing helper connection with Steam client |
-| **Playing** | Emerald Green (`#10B981`) | Active play session in progress accruing quota |
-| **Resting** | Amber Gold (`#F59E0B`) | Taking a simulated human break between sessions |
-| **Blocked** | Warning Orange (`#F97316`) | Steam client signed out or game playing elsewhere |
-| **Error** | Crimson Red (`#EF4444`) | Helper crashed or process error |
+In **Settings**, choose **Keep my usual Discord status** to disable HourForge presence. When enabled, Discord may display game names and elapsed time. Review exported logs before sharing. The built-in redaction covers common IDs, credentials and user paths.
 
-Multi-resolution icons are bundled at 16, 20, 24, and 32 px to provide native crispness at all Windows DPI scaling levels (100%, 125%, 150%, 200%). An automated visual audit is documented in `docs/tray-icons-legibility.png`.
+## 12. Removal
 
----
-
-## 12. Liquid Glass Design System & Windows 11 Acrylic (Milestone M13b)
-
-HourForge features a bespoke **Liquid Glass** user interface designed for Windows 11 and Windows 10:
-
-- **Windows 11 DWM Acrylic Integration**: On Windows 11, the frameless window utilizes native Desktop Window Manager (DWM) acrylic material (`backgroundMaterial: 'acrylic'`), providing native rounded window corners, subtle desktop pass-through blur, and hardware-accelerated composition without DWM flickering. Supports **Dark** (Obsidian Glass), **Light** (Frosted Daylight Glass), and **System** themes selectable via the **top-right pill toggle** in the title bar or **Settings -> Appearance & Theme**.
-- **Windows 10 Fallback**: On Windows 10, the window cleanly falls back to dark obsidian (`#080B11`) with static CSS radial atmospheric light pools (violet `#8B5CF6` and cyan `#06B6D4`).
-- **Zero-CPU Rendering Architecture**:
-  - The UI uses static multi-stop radial gradients instead of continuous animated blur orbs, keeping GPU redraws minimal.
-  - Backdrop filters (`backdrop-filter: blur(...)`) are strictly confined to top-level structural chrome (TitleBar, NavRail, Modals) and omitted from recurring list items.
-  - While minimized or hidden to the system tray, all rendering pauses, consuming near-zero CPU (0.05% - 0.12%).
-  - Full support for `prefers-reduced-motion` to suppress transitions when accessibility modes are enabled.
-
----
-
-## 13. Discord Rich Presence (Milestone M14a)
-
-HourForge includes native Discord Rich Presence integration over local Windows named pipes (`\\.\pipe\discord-ipc-0` through `-9`) using a pure JavaScript client with zero external binaries:
-
-### Privacy by Default
-- **Default Status**: Displays generic `"HourForge"` title, `"Farming hours"` state, the official app hourglass icon, and an elapsed session timer.
-- **Privacy Controls**: Open **Settings** $\to$ **Discord Rich Presence**:
-  - **Enable Discord Rich Presence** (default ON): Connects to local Discord desktop client. Disabling immediately disconnects and clears your activity.
-  - **Show Game Titles** (default OFF): When enabled, displays the names of games currently being farmed (e.g. `"Playing Counter-Strike 2"`).
-  - **Show Accrued Playtime** (default OFF): When enabled, displays total credited session hours (e.g. `"HourForge · 14.5h accrued"`).
-- **Zero Disruption**: If Discord is closed or restarting, HourForge suppresses all errors and toasts, retrying quietly with stepped backoff (15s $\to$ 20s $\to$ 25s $\to$ 30s) and automatically reconnecting when Discord opens.
-
----
-
-## 14. Packaged Windows Installer & Setup (Milestone M14b)
-
-HourForge is distributed as a self-contained, per-user Windows executable (`HourForge-Setup-<version>.exe`):
-
-### Installation
-1. Run `HourForge-Setup-<version>.exe`.
-2. **Windows SmartScreen Notice**:
-   - Because HourForge is an open-source tool built without an expensive commercial code-signing certificate ($400+/year), Windows SmartScreen will display an **"Unknown Publisher"** advisory dialog.
-   - Click **"More info"**, then click **"Run anyway"** to proceed with the setup.
-3. Choose your desired installation folder (defaults to `%LOCALAPPDATA%\Programs\hourforge`). No administrator permissions or UAC prompts are required.
-4. Finish Page Options:
-   - **Launch HourForge**: Starts the application immediately.
-   - **Start HourForge with Windows**: Configures HourForge to launch silently into your system tray on Windows boot.
-
-### Uninstallation
-1. Open Windows **Installed apps** (or run `Uninstall HourForge.exe` from the install folder).
-2. **Preserve User Data Option**:
-   - The uninstaller will ask: *"Do you want to delete all HourForge user data, settings, goals, and history?"*
-   - Clicking **"No"** (the default button) preserves your profiles, tracked games, and goal records in `%LOCALAPPDATA%\HourForge`.
-   - Clicking **"Yes"** performs a complete, permanent scrub of all app files and data.
-3. The uninstaller cleanly removes the Windows startup registry entry and all application binaries.
-
-
+Remove HourForge from Installed apps. Choose **No** to keep your data. **Yes** permanently deletes the local HourForge data folder, including settings, profiles, goals and session history.

@@ -1,3 +1,5 @@
+import { csvText } from '../../shared/activity';
+import { CountUp } from '../components/CountUp';
 import React, { useState, useMemo } from 'react';
 import { History, Download, Search, Filter, Clock, Flame } from 'lucide-react';
 import { useStore } from '../store/useStore';
@@ -57,17 +59,17 @@ export const HistoryScreen: React.FC = () => {
   }, [history, games, selectedGameFilter, searchQuery]);
 
   const handleExportCsv = () => {
-    if (history.length === 0) return;
+    if (filteredHistory.length === 0) return;
     const headers = ['AppId', 'GameName', 'StartTimeUtc', 'CreditedSeconds', 'DurationMinutes', 'Source'];
-    const rows = history.map(h => {
+    const rows = filteredHistory.map(h => {
       const g = games.find(game => game.appId === h.appId);
       return [
         h.appId,
-        `"${g?.name || 'Unknown'}"`,
+        csvText(g?.name || 'Unknown'),
         new Date(h.startUtc).toISOString(),
         h.creditedSeconds,
         (h.creditedSeconds / 60).toFixed(1),
-        h.source
+        csvText(h.source)
       ].join(',');
     });
 
@@ -86,21 +88,21 @@ export const HistoryScreen: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <History className="w-5 h-5 text-purple-400" />
-            History & Session Analytics
+            <History className="w-5 h-5 text-ember-400" />
+            Session history
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Complete verifiable log of every completed playtime session and exportable metrics.
+            Filter completed sessions to export a specific set.
           </p>
         </div>
 
         <button
           onClick={handleExportCsv}
-          disabled={history.length === 0}
+          disabled={filteredHistory.length === 0}
           className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold liquid-glass-btn-primary"
         >
           <Download className="w-4 h-4" />
-          Export CSV
+          Export CSV ({filteredHistory.length})
         </button>
       </div>
 
@@ -109,7 +111,7 @@ export const HistoryScreen: React.FC = () => {
         <div className="liquid-glass-card p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs text-slate-400 font-medium">Total Playtime Farmed</span>
-            <Clock className="w-4 h-4 text-purple-400" />
+            <Clock className="w-4 h-4 text-ember-400" />
           </div>
           <div className="mt-2 text-2xl font-bold text-white font-mono">
             {stats.totalHours} <span className="text-sm font-normal text-slate-400">hours</span>
@@ -122,7 +124,7 @@ export const HistoryScreen: React.FC = () => {
             <Flame className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="mt-2 text-2xl font-bold text-white font-mono">
-            {stats.totalSessions} <span className="text-sm font-normal text-slate-400">sessions</span>
+            <CountUp to={stats.totalSessions}/> <span className="text-sm font-normal text-slate-400">sessions</span>
           </div>
         </div>
 
@@ -146,7 +148,7 @@ export const HistoryScreen: React.FC = () => {
             placeholder="Search sessions by game, App ID, or reason..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full bg-[#121723] border border-[#1A2234] focus:border-purple-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+            className="w-full bg-[#121723] border border-[#1A2234] focus:border-ember-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
           />
         </div>
 
@@ -203,7 +205,7 @@ export const HistoryScreen: React.FC = () => {
                     </td>
                     <td className="py-3 px-4 text-slate-400">{h.appId}</td>
                     <td className="py-3 px-4 text-slate-400">{dateStr}</td>
-                    <td className="py-3 px-4 text-purple-400 font-semibold">{durMin} min</td>
+                    <td className="py-3 px-4 text-ember-400 font-semibold">{durMin} min</td>
                     <td className="py-3 px-4 capitalize text-slate-300 font-sans">{h.source}</td>
                   </tr>
                 );

@@ -1,3 +1,4 @@
+import { redactDiagnostic as redact } from '../../shared/redact';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Terminal, Search, Shield } from 'lucide-react';
 import { useStore } from '../store/useStore';
@@ -34,12 +35,6 @@ export const LogsScreen: React.FC = () => {
   }, [filteredLogs, autoScroll]);
 
   const handleExportDiagnostics = () => {
-    // Redact sensitive patterns (passwords, tokens, keys)
-    const redact = (str: string) =>
-      str
-        .replace(/(key|token|password|secret|SteamID)=([^&\s]+)/gi, '$1=[REDACTED]')
-        .replace(/guard[:=]\s*\S+/gi, 'guard:[REDACTED]');
-
     const redactedEngine = engineLogs.map(redact).join('\n');
     const redactedHelper = helperLogs.map(redact).join('\n');
     const dump = `=== HOURFORGE DIAGNOSTICS EXPORT (${new Date().toISOString()}) ===\n\n--- ENGINE LOGS ---\n${redactedEngine}\n\n--- STEAM HELPER LOGS ---\n${redactedHelper}`;
@@ -58,11 +53,11 @@ export const LogsScreen: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-purple-400" />
-            Diagnostic Logs Viewer
+            <Terminal className="w-5 h-5 text-ember-400" />
+            Logs
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Real-time inspection of HourForge scheduler, lifecycle events, and Steam helper processes.
+            Review scheduler and Steam helper events.
           </p>
         </div>
 
@@ -82,7 +77,7 @@ export const LogsScreen: React.FC = () => {
             onClick={() => setActiveTab('engine')}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
               activeTab === 'engine'
-                ? 'bg-purple-600/30 text-white border border-purple-400/40 shadow-sm'
+                ? 'bg-ember-600/30 text-white border border-ember-400/40 shadow-sm'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -92,7 +87,7 @@ export const LogsScreen: React.FC = () => {
             onClick={() => setActiveTab('helper')}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
               activeTab === 'helper'
-                ? 'bg-purple-600/30 text-white border border-purple-400/40 shadow-sm'
+                ? 'bg-ember-600/30 text-white border border-ember-400/40 shadow-sm'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -109,7 +104,7 @@ export const LogsScreen: React.FC = () => {
                 onClick={() => setLevelFilter(lvl)}
                 className={`px-2 py-1 rounded text-[11px] font-mono transition-colors ${
                   levelFilter === lvl
-                    ? 'bg-purple-600 text-white font-semibold'
+                    ? 'bg-ember-600 text-white font-semibold'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -126,7 +121,7 @@ export const LogsScreen: React.FC = () => {
               placeholder="Search logs..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="bg-[#0B0E14] border border-[#1A2234] rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-purple-500 font-mono"
+              className="bg-[#0B0E14] border border-[#1A2234] rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-ember-500 font-mono"
             />
           </div>
 
@@ -136,7 +131,7 @@ export const LogsScreen: React.FC = () => {
               type="checkbox"
               checked={autoScroll}
               onChange={e => setAutoScroll(e.target.checked)}
-              className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+              className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
             />
             <span>Auto-scroll</span>
           </label>

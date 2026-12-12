@@ -20,6 +20,8 @@ export const GamesScreen: React.FC = () => {
   const reorderGames = useStore(state => state.reorderGames);
   const addFreeLicense = useStore(state => state.addFreeLicense);
 
+  const [query, setQuery] = useState('');
+  const matches = games.filter(g => (g.name + ' ' + g.appId).toLowerCase().includes(query.trim().toLowerCase()));
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
@@ -51,7 +53,17 @@ export const GamesScreen: React.FC = () => {
 
   const handleConfirmAdd = async () => {
     if (!resolvedGame) return;
-    await addGame(resolvedGame);
+    if (games.some(game => game.appId === resolvedGame.appId)) {
+      setResolveError('This game is already in your library.');
+      return;
+    }
+    try {
+      await addGame(resolvedGame);
+      setQuery('');
+    } catch {
+      setResolveError('Unable to save this game. Try again.');
+      return;
+    }
     setShowAddModal(false);
     setResolvedGame(null);
     setAppIdInput('');
@@ -72,11 +84,11 @@ export const GamesScreen: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Gamepad2 className="w-5 h-5 text-purple-400" />
-            Games Library
+            <Gamepad2 className="w-5 h-5 text-ember-400" />
+            Game library
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Manage tracked Steam games, target process executables, and free licenses.
+            Drag games to change their order in the launch picker.
           </p>
         </div>
 
@@ -85,13 +97,25 @@ export const GamesScreen: React.FC = () => {
           className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold liquid-glass-btn-primary"
         >
           <Plus className="w-4 h-4" />
-          Add Game
+          Add game
         </button>
       </div>
 
+      {games.length > 0 ? (
+        <div className="flex items-center gap-3">
+          <input type="search" className="liquid-glass-input px-3 py-2 text-sm flex-1" aria-label="Search library" placeholder="Search by game or Steam App ID" value={query} onChange={e=>setQuery(e.target.value)}/>
+          <span className="text-slate-400 text-xs">{matches.length} of {games.length}</span>
+        </div>
+      ) : <div className="landscape hero">
+        <h2>Your first game</h2>
+        <p>Find the App ID in the Steam store URL. For example, the ID in /app/570/ is 570.</p>
+        <button className="hero-link" onClick={()=>setShowAddModal(true)}>Enter an App ID →</button>
+      </div>}
+      {games.length > 0 && !matches.length && <button className="text-sm" onClick={()=>setQuery('')}>No matches. Clear search</button>}
       {/* Games Grid (with Drag-and-Drop Reordering) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {games.map((game, idx) => {
+        {matches.map(game => {
+          const idx = games.indexOf(game);
           const isDragging = dragIndex === idx;
           const isDragOver = dragOverIndex === idx && dragIndex !== idx;
 
@@ -124,8 +148,8 @@ export const GamesScreen: React.FC = () => {
                 setDragOverIndex(null);
               }}
               className={`liquid-glass-card overflow-hidden flex flex-col group transition-all duration-200 ${
-                isDragging ? 'opacity-40 scale-95 border-purple-500/50' : ''
-              } ${isDragOver ? 'border-cyan-400/80 shadow-[0_0_20px_rgba(6,182,212,0.4)] scale-[1.02]' : ''}`}
+                isDragging ? 'opacity-40 scale-95 border-ember-500/50' : ''
+              } ${isDragOver ? 'border-cyan-400/80  scale-[1.02]' : ''}`}
             >
               <div className="h-32 bg-slate-900/60 relative overflow-hidden hf-dark-scrim">
                 {/* Drag Handle */}
@@ -149,7 +173,7 @@ export const GamesScreen: React.FC = () => {
               )}
               <div className="absolute top-2 right-2 flex items-center gap-1">
                 <button
-                  onClick={() => removeGame(game.appId)}
+                  onClick={() => { if (window.confirm("Remove " + game.name + " from your library?")) removeGame(game.appId); }}
                   className="p-1.5 bg-black/60 hover:bg-rose-600/90 text-slate-300 hover:text-white rounded-lg transition-colors backdrop-blur-sm"
                   title="Remove from Library"
                 >
@@ -174,14 +198,14 @@ export const GamesScreen: React.FC = () => {
               {/* Mirroring process names */}
               {game.processNames && game.processNames.length > 0 && (
                 <div className="pt-2 border-t border-[#1A2234]">
-                  <span className="text-[10px] text-slate-500 block uppercase font-mono mb-1">
+                  <span className="text-[11px] text-slate-500 block uppercase font-mono mb-1">
                     Process Mirroring
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {game.processNames.map((p, idx) => (
                       <span
                         key={idx}
-                        className="px-1.5 py-0.5 bg-[#0B0E14] text-[10px] font-mono text-slate-400 rounded border border-[#1A2234]"
+                        className="px-1.5 py-0.5 bg-[#0B0E14] text-[11px] font-mono text-slate-400 rounded border border-[#1A2234]"
                       >
                         {p}
                       </span>
@@ -194,7 +218,7 @@ export const GamesScreen: React.FC = () => {
               <div className="pt-2 border-t border-[#1A2234] flex items-center justify-between">
                 <button
                   onClick={() => handleClaimLicense(game.appId)}
-                  className="text-[11px] font-medium text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors"
+                  className="text-[11px] font-medium text-ember-400 hover:text-ember-300 flex items-center gap-1 transition-colors"
                 >
                   <Sparkles className="w-3 h-3" />
                   {licenseStatus[game.appId] || 'Claim Free License'}
@@ -231,13 +255,14 @@ export const GamesScreen: React.FC = () => {
                   type="text"
                   placeholder="e.g. 730 or store.steampowered.com/app/..."
                   value={appIdInput}
-                  onChange={e => setAppIdInput(e.target.value)}
-                  className="flex-1 bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none font-mono"
+                  onChange={e => { setAppIdInput(e.target.value); setResolvedGame(null); setResolveError(null); }}
+                  readOnly={isResolving}
+                  className="flex-1 bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none font-mono"
                 />
                 <button
                   onClick={handleResolve}
                   disabled={isResolving || !appIdInput.trim()}
-                  className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors"
+                  className="px-3.5 py-2 bg-ember-600 hover:bg-ember-500 disabled:opacity-50 text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors"
                 >
                   <Search className="w-3.5 h-3.5" />
                   {isResolving ? 'Resolving...' : 'Lookup'}
@@ -265,7 +290,7 @@ export const GamesScreen: React.FC = () => {
                     <h4 className="text-xs font-semibold text-white truncate">
                       {resolvedGame.name}
                     </h4>
-                    <p className="text-[10px] text-slate-400 font-mono">
+                    <p className="text-[11px] text-slate-400 font-mono">
                       App ID: {resolvedGame.appId} · {resolvedGame.developer || 'Unknown Developer'}
                     </p>
                   </div>
@@ -288,7 +313,7 @@ export const GamesScreen: React.FC = () => {
               <button
                 onClick={handleConfirmAdd}
                 disabled={!resolvedGame}
-                className="px-5 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-500 disabled:opacity-50 rounded-lg shadow-md transition-colors"
+                className="px-5 py-2 text-xs font-semibold text-white bg-ember-600 hover:bg-ember-500 disabled:opacity-50 rounded-lg shadow-md transition-colors"
               >
                 Add to Library
               </button>

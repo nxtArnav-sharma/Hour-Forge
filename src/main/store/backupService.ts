@@ -85,6 +85,7 @@ export class BackupService {
 
     // Sanitize settings: strip API keys, SteamID, account names, credentials, family PIN
     const sanitizedSettings = {
+      preferredProfileId: rawSettings.preferredProfileId,
       startWithWindows: Boolean(rawSettings.startWithWindows),
       startHidden: Boolean(rawSettings.startHidden),
       closeToTray: Boolean(rawSettings.closeToTray),

@@ -229,7 +229,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
       >
         {/* Search Input Bar */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10 bg-white/[0.02]">
-          <Search className="w-5 h-5 text-purple-400 shrink-0" />
+          <Search className="w-5 h-5 text-ember-400 shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -239,7 +239,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
             placeholder="Type a command or screen name..."
             className="flex-1 bg-transparent text-sm text-white placeholder-slate-400 outline-none"
           />
-          <kbd className="px-2 py-0.5 text-[10px] font-mono text-slate-400 bg-white/5 border border-white/10 rounded">
+          <kbd className="px-2 py-0.5 text-[11px] font-mono text-slate-400 bg-white/5 border border-white/10 rounded">
             ESC
           </kbd>
         </div>
@@ -261,22 +261,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs transition-colors ${
                     isSelected
-                      ? 'bg-purple-600/30 text-white border border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.2)]'
+                      ? 'bg-ember-600/30 text-white border border-ember-500/40 '
                       : 'text-slate-300 hover:bg-white/[0.04] border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-purple-500/30 text-purple-200' : 'bg-white/5 text-slate-400'}`}>
+                    <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-ember-500/30 text-ember-200' : 'bg-white/5 text-slate-400'}`}>
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="font-medium text-white">{item.title}</div>
-                      <div className="text-[10px] text-slate-400">{item.category}</div>
+                      <div className="text-[11px] text-slate-400">{item.category}</div>
                     </div>
                   </div>
 
                   {item.shortcut && (
-                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white/5 border border-white/10 rounded">
+                    <kbd className="px-1.5 py-0.5 text-[11px] font-mono text-slate-400 bg-white/5 border border-white/10 rounded">
                       {item.shortcut}
                     </kbd>
                   )}

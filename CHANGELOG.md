@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 · 2026-12-12
+
+- Replaced the logo, tray and installer artwork. Added two-step setup and optional Windows startup.
+- Added library search, filtered CSV export, seven and thirty day activity, and account masking.
+- Saved profile preferences survive backup and restore. Manually edited runs wait for confirmation.
+- Reduced the initial JavaScript bundle by loading the goal chart on demand.
+
+
 All notable changes to HourForge are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

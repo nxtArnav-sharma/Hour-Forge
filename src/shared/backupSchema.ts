@@ -15,7 +15,8 @@ export const DefaultTemplateBackupSchema = z
 
 export const AppSettingsBackupSchema = z
   .object({
-    startWithWindows: z.boolean(),
+    preferredProfileId: z.string().optional(),
+  startWithWindows: z.boolean(),
     startHidden: z.boolean(),
     closeToTray: z.boolean(),
     theme: z.enum(['dark', 'light', 'system']),

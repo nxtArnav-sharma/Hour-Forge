@@ -59,11 +59,11 @@ export const ProfilesScreen: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-purple-400" />
-            Human Profiles & Rhythm Parameters
+            <Sliders className="w-5 h-5 text-ember-400" />
+            Profiles
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Configure humanized session lengths, rest scaling, active windows, and daily caps.
+            Set session lengths, breaks, active hours and daily limits.
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export const ProfilesScreen: React.FC = () => {
             onClick={() => setSelectedProfileId(p.id)}
             className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
               selectedProfileId === p.id
-                ? 'liquid-glass-card-glow text-white border-purple-400/50 shadow-[0_0_15px_rgba(139,92,246,0.3)]'
+                ? 'liquid-glass-card-glow text-white border-ember-400/50 '
                 : 'liquid-glass-card text-slate-400 hover:text-white'
             }`}
           >
@@ -96,7 +96,7 @@ export const ProfilesScreen: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Parameter Editor Form */}
         <div className="liquid-glass-card p-5 space-y-5">
-          <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+          <h3 className="text-xs font-semibold text-slate-300 ">
             Edit Parameters: {editedProfile.name}
           </h3>
 
@@ -118,7 +118,7 @@ export const ProfilesScreen: React.FC = () => {
                         session: { ...editedProfile.session, minMin: parseInt(e.target.value) || 1 }
                       })
                     }
-                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                   />
                 </div>
                 <div>
@@ -132,7 +132,7 @@ export const ProfilesScreen: React.FC = () => {
                         session: { ...editedProfile.session, maxMin: parseInt(e.target.value) || 1 }
                       })
                     }
-                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                   />
                 </div>
               </div>
@@ -144,7 +144,7 @@ export const ProfilesScreen: React.FC = () => {
                 <label className="text-xs text-slate-300 font-medium block">
                   Between-Session Rest Bounds (Minutes)
                 </label>
-                <span className="text-[10px] text-purple-400 font-medium">
+                <span className="text-[11px] text-ember-400 font-medium">
                   Breaks are limited to 60 minutes.
                 </span>
               </div>
@@ -162,7 +162,7 @@ export const ProfilesScreen: React.FC = () => {
                         rest: { ...editedProfile.rest, minMin: Math.min(60, Math.max(1, parseInt(e.target.value) || 1)) }
                       })
                     }
-                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                   />
                 </div>
                 <div>
@@ -178,11 +178,11 @@ export const ProfilesScreen: React.FC = () => {
                         rest: { ...editedProfile.rest, maxMin: Math.min(60, Math.max(1, parseInt(e.target.value) || 1)) }
                       })
                     }
-                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                    className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[11px] text-slate-400">
                 Breaks are limited to 60 minutes.
               </p>
             </div>
@@ -205,7 +205,7 @@ export const ProfilesScreen: React.FC = () => {
                           activeWindow: { ...editedProfile.activeWindow!, start: e.target.value }
                         })
                       }
-                      className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                      className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                     />
                   </div>
                   <div>
@@ -219,7 +219,7 @@ export const ProfilesScreen: React.FC = () => {
                           activeWindow: { ...editedProfile.activeWindow!, end: e.target.value }
                         })
                       }
-                      className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                      className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                     />
                   </div>
                   <div>
@@ -236,7 +236,7 @@ export const ProfilesScreen: React.FC = () => {
                           }
                         })
                       }
-                      className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                      className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                     />
                   </div>
                 </div>
@@ -256,7 +256,7 @@ export const ProfilesScreen: React.FC = () => {
                       dailyCapHours: parseInt(e.target.value) || 12
                     })
                   }
-                  className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                  className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                 />
               </div>
               <div>
@@ -271,7 +271,7 @@ export const ProfilesScreen: React.FC = () => {
                       weekendSessionBoost: parseFloat(e.target.value) || 1.0
                     })
                   }
-                  className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
+                  className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-lg px-3 py-1.5 text-xs text-white font-mono"
                 />
               </div>
             </div>
@@ -282,11 +282,11 @@ export const ProfilesScreen: React.FC = () => {
         <div className="liquid-glass-card p-5 space-y-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <BarChart3 className="w-4 h-4 text-purple-400 shrink-0" />
+              <h3 className="text-xs font-semibold text-slate-300  flex items-center gap-1.5">
+                <BarChart3 className="w-4 h-4 text-ember-400 shrink-0" />
                 Live 1,000-Draw Distribution Preview
               </h3>
-              <span className="text-[10px] text-purple-400 font-mono whitespace-nowrap ml-2">
+              <span className="text-[11px] text-ember-400 font-mono whitespace-nowrap ml-2">
                 Truncated Log-Normal
               </span>
             </div>
@@ -302,10 +302,10 @@ export const ProfilesScreen: React.FC = () => {
 
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                  <span className="text-[9px] text-slate-400 font-mono">{b.count}</span>
+                  <span className="text-[11px] text-slate-400 font-mono">{b.count}</span>
                   <div
                     style={{ height: `${heightPct}%` }}
-                    className="w-full bg-gradient-to-t from-purple-600 to-cyan-400 rounded-t-sm transition-all duration-200"
+                    className="w-full bg-gradient-to-t from-ember-600 to-cyan-400 rounded-t-sm transition-all duration-200"
                     title={`${b.bin}: ${b.count} draws`}
                   />
                   <span className="text-[8px] text-slate-500 font-mono truncate w-full text-center">

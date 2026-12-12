@@ -24,6 +24,7 @@ export interface AppSettings {
   notifyOnCrashLoop: boolean;
   keepAwake: boolean;
   pauseOnSleep: boolean;
+  preferredProfileId?: string;
   firstRunCompleted: boolean;
   startSteamAutomatically?: boolean;
   closeSteamOnQuit?: boolean;

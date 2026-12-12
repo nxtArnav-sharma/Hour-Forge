@@ -45,3 +45,6 @@ tmp/
 .env.local
 .DS_Store
 Thumbs.db
+
+/qa/
+/src/graphify-out/

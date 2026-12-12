@@ -1,3 +1,9 @@
+# HourForge assets
+
+The current artwork comes from `tools/build/brand.py`. Run `npm run brand` on Windows with Python, Pillow and Segoe UI installed. This regenerates the pixel skyline, installer panels, application icon and six tray states. The previous illustration files remain in the source for reference and are no longer imported by the app.
+
+## Historical inventory through 0.1.3-v2
+
 # Project Assets Inventory (docs/ASSETS.md)
 
 This document tracks graphic assets, artwork, and branding elements included in the HourForge project repository.

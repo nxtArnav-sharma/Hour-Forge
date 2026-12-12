@@ -29,12 +29,9 @@ import { AppSettings } from '../../shared/models';
 import { ThemePreference } from '../../shared/theme';
 import { BackupPreview, AutoBackupInfo } from '../../shared/backupSchema';
 import { CREDIT_TEXT, APP_REPO_URL } from '../../shared/credit';
-import happyPheobe1x from '../assets/ads/Happy_Pheobe_80.png';
-import happyPheobe2x from '../assets/ads/Happy_Pheobe_160.png';
-import pheobeSob1x from '../assets/ads/Pheobe_Sob_80.png';
-import pheobeSob2x from '../assets/ads/Pheobe_Sob_160.png';
 
 export const SettingsScreen: React.FC = () => {
+  const profiles = useStore(state => state.profiles);
   const settings = useStore(state => state.settings);
   const saveSettings = useStore(state => state.saveSettings);
   const testSteamApiKey = useStore(state => state.testSteamApiKey);
@@ -56,6 +53,7 @@ export const SettingsScreen: React.FC = () => {
 
   // Steam Web API state
   const [apiKeyInput, setApiKeyInput] = useState('');
+  const [revealAccount, setRevealAccount] = useState(false);
   const [steamIdInput, setSteamIdInput] = useState(settings?.steamId64Override || '');
   const [isTestingKey, setIsTestingKey] = useState(false);
   const [testResult, setTestResult] = useState<{
@@ -306,8 +304,8 @@ export const SettingsScreen: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Settings className="w-5 h-5 text-purple-400" />
-            Application Settings
+            <Settings className="w-5 h-5 text-ember-400" />
+            Settings
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             Configure Steam client connection, Windows startup, power saving, and notifications.
@@ -324,17 +322,17 @@ export const SettingsScreen: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Steam Desktop Client Connection Card */}
+        {/* Steam client Card */}
         <div className="liquid-glass-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              <Monitor className="w-4 h-4 text-purple-400" />
-              Steam Desktop Client Connection
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+              <Monitor className="w-4 h-4 text-ember-400" />
+              Steam client
             </div>
             {steamStatus?.isLoggedOn ? (
               <span className="px-2.5 py-1 text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
                 <CheckCircle className="w-3 h-3" />
-                Connected as {steamStatus.personaName || 'User'}
+                {revealAccount && steamStatus.personaName ? 'Connected as ' + steamStatus.personaName : 'Connected'}
               </span>
             ) : steamStatus?.isRunning ? (
               <span className="px-2.5 py-1 text-[11px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-full flex items-center gap-1.5">
@@ -356,7 +354,7 @@ export const SettingsScreen: React.FC = () => {
                 </span>
                 <span className="text-[11px] text-slate-400 block mt-0.5">
                   {steamStatus?.isLoggedOn
-                    ? `Communicating via local Steamworks IPC pipe.`
+                    ? `Uses your local Steam sign-in.`
                     : steamStatus?.isRunning
                     ? 'Sign in to Steam on your desktop to enable playtime accumulation.'
                     : 'Steam desktop client is closed.'}
@@ -365,7 +363,7 @@ export const SettingsScreen: React.FC = () => {
               <button
                 onClick={handleLaunchSteam}
                 disabled={isLaunching}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 rounded-lg transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-ember-300 bg-ember-500/10 hover:bg-ember-500/20 border border-ember-500/30 rounded-lg transition-colors"
               >
                 {isLaunching ? (
                   <RefreshCw className="w-3 h-3 animate-spin" />
@@ -394,7 +392,7 @@ export const SettingsScreen: React.FC = () => {
                     startSteamAutomatically: e.target.checked
                   })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
 
@@ -416,7 +414,7 @@ export const SettingsScreen: React.FC = () => {
                     closeSteamOnQuit: e.target.checked
                   })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
           </div>
@@ -425,8 +423,8 @@ export const SettingsScreen: React.FC = () => {
         {/* Steam Web API Card */}
         <div className="liquid-glass-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              <Key className="w-4 h-4 text-purple-400" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+              <Key className="w-4 h-4 text-ember-400" />
               Steam Web API & Profile Hours
             </div>
             {formSettings.hasSteamApiKey ? (
@@ -452,7 +450,7 @@ export const SettingsScreen: React.FC = () => {
                 href="https://steamcommunity.com/dev/apikey"
                 target="_blank"
                 rel="noreferrer"
-                className="text-purple-400 hover:text-purple-300 flex items-center gap-1 text-[11px] font-medium"
+                className="text-ember-400 hover:text-ember-300 flex items-center gap-1 text-[11px] font-medium"
               >
                 steamcommunity.com/dev/apikey
                 <ExternalLink className="w-3 h-3" />
@@ -460,9 +458,9 @@ export const SettingsScreen: React.FC = () => {
             </div>
 
             {formSettings.hasSteamApiKey && (
-              <div className="flex items-center justify-between p-3 bg-purple-500/5 border border-purple-500/20 rounded-xl">
+              <div className="flex items-center justify-between p-3 bg-ember-500/5 border border-ember-500/20 rounded-xl">
                 <div>
-                  <span className="text-xs font-medium text-purple-300 block">
+                  <span className="text-xs font-medium text-ember-300 block">
                     Saved API Key
                   </span>
                   <span className="text-[11px] font-mono text-slate-400 block mt-0.5">
@@ -490,13 +488,13 @@ export const SettingsScreen: React.FC = () => {
                   placeholder="32-character hexadecimal key"
                   value={apiKeyInput}
                   onChange={e => setApiKeyInput(e.target.value)}
-                  className="flex-1 bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none"
+                  className="flex-1 bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleSaveApiKey}
                   disabled={!apiKeyInput.trim()}
-                  className="px-4 py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:hover:bg-purple-600 text-xs font-medium text-white rounded-xl transition-colors"
+                  className="px-4 py-2 bg-ember-600 hover:bg-ember-500 disabled:opacity-40 disabled:hover:bg-ember-600 text-xs font-medium text-white rounded-xl transition-colors"
                 >
                   Save
                 </button>
@@ -504,21 +502,24 @@ export const SettingsScreen: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-300 block mb-1">
-                SteamID64 (Account ID)
-              </label>
-              <input
-                type="text"
+              <div className="text-xs font-medium text-slate-300 flex justify-between mb-1">
+                <label htmlFor="steam-account">Steam account ID</label>
+                <button type="button" className="text-ember-400" aria-pressed={revealAccount} onClick={()=>setRevealAccount(v=>!v)}>
+                  {revealAccount ? 'Hide account' : 'Reveal account'}
+                </button>
+              </div>
+              <input id="steam-account" autoComplete="off"
+                type={revealAccount ? 'text' : 'password'}
                 placeholder={
                   steamStatus?.steamId64
-                    ? `Auto-detected: ${steamStatus.steamId64}`
+                    ? (revealAccount ? `Auto-detected: ${steamStatus.steamId64}` : 'Detected from Steam')
                     : 'Auto-detected when Steam is running, or enter 17-digit ID'
                 }
                 value={steamIdInput}
                 onChange={e => setSteamIdInput(e.target.value)}
-                className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none"
+                className="w-full bg-[#0B0E14] border border-[#232B3D] focus:border-ember-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none"
               />
-              <span className="text-[10px] text-slate-500 block mt-1">
+              <span className="text-[11px] text-slate-500 block mt-1">
                 Leave blank to automatically use the currently logged-in Steam account.
               </span>
             </div>
@@ -531,9 +532,9 @@ export const SettingsScreen: React.FC = () => {
                 className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-200 bg-[#1A2234] hover:bg-[#232D42] rounded-xl transition-colors border border-slate-700/50"
               >
                 {isTestingKey ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-purple-400" />
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-ember-400" />
                 ) : (
-                  <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-ember-400" />
                 )}
                 {isTestingKey ? 'Testing...' : 'Test Connection'}
               </button>
@@ -584,28 +585,28 @@ export const SettingsScreen: React.FC = () => {
         {/* Appearance & Theme */}
         <div className="liquid-glass-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
               {formSettings.theme === 'light' ? (
                 <Sun className="w-4 h-4 text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4 text-purple-400" />
+                <Moon className="w-4 h-4 text-ember-400" />
               )}
               Appearance & Theme
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 font-medium capitalize">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-ember-500/10 text-ember-300 border border-ember-500/20 font-medium capitalize">
               {formSettings.theme || 'dark'}
             </span>
           </div>
 
           <p className="text-[11px] text-slate-400">
-            Choose Dark or Light Liquid Glass surface styling, or follow your Windows theme automatically. Syncs with the top-right toggle.
+            Choose a theme or match Windows.
           </p>
 
           <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="App Theme">
             {(
               [
-                { id: 'dark', label: 'Dark', desc: 'Obsidian Glass', Icon: Moon },
-                { id: 'light', label: 'Light', desc: 'Frosted Daylight', Icon: Sun },
+                { id: 'dark', label: 'Dark', desc: 'Charcoal', Icon: Moon },
+                { id: 'light', label: 'Light', desc: 'Warm ivory', Icon: Sun },
                 { id: 'system', label: 'System', desc: 'Match Windows', Icon: Monitor }
               ] as const
             ).map(opt => {
@@ -621,8 +622,8 @@ export const SettingsScreen: React.FC = () => {
                   onClick={() => handleThemeSelect(opt.id)}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                     selected
-                      ? 'bg-purple-500/15 border-purple-400/50 shadow-[0_0_16px_rgba(168,85,247,0.2)]'
-                      : 'bg-[#080B11]/60 border-white/[0.08] hover:border-purple-400/30'
+                      ? 'bg-ember-500/15 border-ember-400/50 '
+                      : 'bg-[#080B11]/60 border-white/[0.08] hover:border-ember-400/30'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
@@ -631,7 +632,7 @@ export const SettingsScreen: React.FC = () => {
                         selected
                           ? opt.id === 'light'
                             ? 'text-amber-400'
-                            : 'text-purple-300'
+                            : 'text-ember-300'
                           : 'text-slate-400'
                       }`}
                     />
@@ -646,19 +647,25 @@ export const SettingsScreen: React.FC = () => {
 
         {/* Windows Startup & Tray Lifecycle */}
         <div className="liquid-glass-card p-5 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-            <Sliders className="w-4 h-4 text-purple-400" />
-            Windows Autostart & Lifecycle (R1, R4)
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+            <Sliders className="w-4 h-4 text-ember-400" />
+            Startup and tray
           </div>
+          <label className="flex items-center justify-between text-sm">Default session profile
+            <select className="liquid-glass-input px-3 py-2" value={formSettings.preferredProfileId || 'regular'}
+              onChange={e=>setFormSettings({...formSettings,preferredProfileId:e.target.value})}>
+              {profiles.map(p=><option value={p.id} key={p.id}>{p.name.replace(' (Default)', '')}</option>)}
+            </select>
+          </label>
 
           <div className="space-y-3">
             <label className="flex items-center justify-between p-3 bg-[#080B11]/60 border border-white/[0.08] rounded-xl cursor-pointer">
               <div>
                 <span className="text-xs font-medium text-slate-200 block">
-                  Start with Windows (Silent Logon)
+                  Start with Windows
                 </span>
                 <span className="text-[11px] text-slate-500 block">
-                  Launches HourForge silently into system tray on Windows boot (R1).
+                  Open HourForge in the tray when you sign in.
                 </span>
               </div>
               <input
@@ -667,7 +674,7 @@ export const SettingsScreen: React.FC = () => {
                 onChange={e =>
                   setFormSettings({ ...formSettings, startWithWindows: e.target.checked })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
 
@@ -677,7 +684,7 @@ export const SettingsScreen: React.FC = () => {
                   Close Window to Tray
                 </span>
                 <span className="text-[11px] text-slate-500 block">
-                  Closing window destroys renderer process to free RAM while engine farms (R4).
+                  Keep sessions running when you close the window.
                 </span>
               </div>
               <input
@@ -686,7 +693,7 @@ export const SettingsScreen: React.FC = () => {
                 onChange={e =>
                   setFormSettings({ ...formSettings, closeToTray: e.target.checked })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
 
@@ -705,7 +712,7 @@ export const SettingsScreen: React.FC = () => {
                 onChange={e =>
                   setFormSettings({ ...formSettings, showLaunchPickerAtStartup: e.target.checked })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
           </div>
@@ -713,8 +720,8 @@ export const SettingsScreen: React.FC = () => {
 
         {/* Power Management */}
         <div className="liquid-glass-card p-5 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-            <Power className="w-4 h-4 text-purple-400" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+            <Power className="w-4 h-4 text-ember-400" />
             Power & Sleep Management
           </div>
 
@@ -734,7 +741,7 @@ export const SettingsScreen: React.FC = () => {
                 onChange={e =>
                   setFormSettings({ ...formSettings, keepAwake: e.target.checked })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
 
@@ -753,7 +760,7 @@ export const SettingsScreen: React.FC = () => {
                 onChange={e =>
                   setFormSettings({ ...formSettings, pauseOnSleep: e.target.checked })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
           </div>
@@ -761,8 +768,8 @@ export const SettingsScreen: React.FC = () => {
 
         {/* Notifications */}
         <div className="liquid-glass-card p-5 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-            <Bell className="w-4 h-4 text-purple-400" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+            <Bell className="w-4 h-4 text-ember-400" />
             Notifications & Alerts
           </div>
 
@@ -782,7 +789,7 @@ export const SettingsScreen: React.FC = () => {
                 onChange={e =>
                   setFormSettings({ ...formSettings, notifyOnBlocked: e.target.checked })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
 
@@ -801,7 +808,7 @@ export const SettingsScreen: React.FC = () => {
                 onChange={e =>
                   setFormSettings({ ...formSettings, notifyOnFinish: e.target.checked })
                 }
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
             </label>
           </div>
@@ -810,25 +817,23 @@ export const SettingsScreen: React.FC = () => {
         {/* Discord Rich Presence (Task 2) */}
         <div className="liquid-glass-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              <Radio className="w-4 h-4 text-purple-400" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+              <Radio className="w-4 h-4 text-ember-400" />
               Discord Rich Presence
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-medium">
-              Pure-JS IPC
-            </span>
+
           </div>
 
           <div className="p-3 bg-[#080B11]/60 border border-white/[0.08] rounded-xl text-xs text-slate-400 leading-relaxed">
             <strong className="text-slate-200 block font-semibold mb-1">
               Visibility Notice
             </strong>
-            HourForge broadcasts active gameplay presence locally over Discord&apos;s IPC pipe. Active presence displays the current game title and rotating witty status lines while preserving your session elapsed timer.
+            Choose what Discord shows while a session runs.
           </div>
 
           {/* Two-option Radio Card Group */}
           <div className="grid grid-cols-1 gap-3" role="radiogroup" aria-label="Discord Rich Presence Mode">
-            {/* Option 1: HourForge Rich Presence (recommended) */}
+            {/* Option 1: Show current game */}
             <div
               role="radio"
               tabIndex={0}
@@ -840,38 +845,30 @@ export const SettingsScreen: React.FC = () => {
                   handleDiscordModeSelect('hourforge');
                 }
               }}
-              className={`relative flex items-center gap-4 p-3.5 rounded-xl border transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 ${
+              className={`relative flex items-center gap-4 p-3.5 rounded-xl border transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-ember-500/50 ${
                 (formSettings.discordPresenceMode ?? 'hourforge') === 'hourforge'
-                  ? 'bg-purple-950/25 border-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.12)]'
+                  ? 'bg-ember-950/25 border-ember-500/40 '
                   : 'bg-[#080B11]/60 border-white/[0.08] hover:border-white/[0.15] opacity-80 hover:opacity-100'
               }`}
             >
-              <img
-                src={happyPheobe1x}
-                srcSet={`${happyPheobe1x} 1x, ${happyPheobe2x} 2x`}
-                alt="Happy Phoebe"
-                width={72}
-                height={72}
-                className="w-[72px] h-[72px] object-contain rounded-lg flex-shrink-0 pointer-events-none"
-                style={{ aspectRatio: '1 / 1' }}
-              />
+
               <div className="flex-1 min-w-0 pr-6">
                 <span className="text-xs font-semibold text-slate-200 block mb-1">
-                  HourForge Rich Presence (recommended)
+                  Show current game
                 </span>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
-                  Shows what you&apos;re farming, with a funny line that changes now and then. Includes funny lines for you and free publicity for us &lt;3 Please use this!!! We are free software, and every status helps people find us. Your Discord friends and shared servers can see the game name.
+                  Show your game, a rotating status message and elapsed time to friends and shared servers.
                 </p>
               </div>
               <div
                 className={`absolute top-3.5 right-3.5 w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
                   (formSettings.discordPresenceMode ?? 'hourforge') === 'hourforge'
-                    ? 'border-purple-400 bg-purple-500/20'
+                    ? 'border-ember-400 bg-ember-500/20'
                     : 'border-slate-600 bg-transparent'
                 }`}
               >
                 {(formSettings.discordPresenceMode ?? 'hourforge') === 'hourforge' && (
-                  <div className="w-2 h-2 rounded-full bg-purple-400" />
+                  <div className="w-2 h-2 rounded-full bg-ember-400" />
                 )}
               </div>
             </div>
@@ -888,38 +885,30 @@ export const SettingsScreen: React.FC = () => {
                   handleDiscordModeSelect('none');
                 }
               }}
-              className={`relative flex items-center gap-4 p-3.5 rounded-xl border transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 ${
+              className={`relative flex items-center gap-4 p-3.5 rounded-xl border transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-ember-500/50 ${
                 formSettings.discordPresenceMode === 'none'
-                  ? 'bg-purple-950/25 border-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.12)]'
+                  ? 'bg-ember-950/25 border-ember-500/40 '
                   : 'bg-[#080B11]/60 border-white/[0.08] hover:border-white/[0.15] opacity-80 hover:opacity-100'
               }`}
             >
-              <img
-                src={pheobeSob1x}
-                srcSet={`${pheobeSob1x} 1x, ${pheobeSob2x} 2x`}
-                alt="Sad Phoebe"
-                width={72}
-                height={72}
-                className="w-[72px] h-[72px] object-contain rounded-lg flex-shrink-0 pointer-events-none"
-                style={{ aspectRatio: '1 / 1' }}
-              />
+
               <div className="flex-1 min-w-0 pr-6">
                 <span className="text-xs font-semibold text-slate-200 block mb-1">
                   Keep my usual Discord status
                 </span>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
-                  It&apos;s okay, we understand. Don&apos;t worry, we will stay quiet. HourForge will not set any Discord status. Note: HourForge does not run the game itself, so Discord will usually show no game activity.
+                  Leave your Discord status unchanged.
                 </p>
               </div>
               <div
                 className={`absolute top-3.5 right-3.5 w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
                   formSettings.discordPresenceMode === 'none'
-                    ? 'border-purple-400 bg-purple-500/20'
+                    ? 'border-ember-400 bg-ember-500/20'
                     : 'border-slate-600 bg-transparent'
                 }`}
               >
                 {formSettings.discordPresenceMode === 'none' && (
-                  <div className="w-2 h-2 rounded-full bg-purple-400" />
+                  <div className="w-2 h-2 rounded-full bg-ember-400" />
                 )}
               </div>
             </div>
@@ -929,19 +918,19 @@ export const SettingsScreen: React.FC = () => {
         {/* Backup & Restore (M12) */}
         <div className="liquid-glass-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              <Archive className="w-4 h-4 text-purple-400" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+              <Archive className="w-4 h-4 text-ember-400" />
               Backup &amp; Restore
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 font-medium">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-ember-500/10 text-ember-300 border border-ember-500/20 font-medium">
               Schema v1
             </span>
           </div>
 
           <p className="text-xs text-slate-400 leading-relaxed">
-            Export or restore your tracked games, human profiles, default templates, catch-up goals, and optional session history.
+            Export or restore your tracked games, profiles, default templates, catch-up goals, and optional session history.
             <strong className="text-slate-300 font-semibold block mt-1">
-              Zero secret leaks: Steam API keys, SteamIDs, passwords, and friend IDs are strictly omitted from backups.
+              Backups exclude your Steam API key and account credentials.
             </strong>
           </p>
 
@@ -975,7 +964,7 @@ export const SettingsScreen: React.FC = () => {
                 type="button"
                 onClick={handleExport}
                 disabled={isExporting}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition-colors"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-ember-600 hover:bg-ember-500 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 {isExporting ? 'Exporting...' : 'Export Backup...'}
@@ -987,7 +976,7 @@ export const SettingsScreen: React.FC = () => {
                 type="checkbox"
                 checked={includeHistoryInExport}
                 onChange={e => setIncludeHistoryInExport(e.target.checked)}
-                className="rounded bg-[#0B0E14] border-[#232B3D] text-purple-600 focus:ring-0"
+                className="rounded bg-[#0B0E14] border-[#232B3D] text-ember-600 focus:ring-0"
               />
               <span className="text-xs text-slate-400">
                 Include historical session logs in export (increases file size)
@@ -1008,7 +997,7 @@ export const SettingsScreen: React.FC = () => {
               onClick={handleSelectImport}
               className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1A2234] hover:bg-[#232B3D] text-slate-200 border border-[#232B3D] rounded-lg text-xs font-medium transition-colors"
             >
-              <Upload className="w-3.5 h-3.5 text-purple-400" />
+              <Upload className="w-3.5 h-3.5 text-ember-400" />
               Import Backup...
             </button>
           </div>
@@ -1024,7 +1013,7 @@ export const SettingsScreen: React.FC = () => {
                 type="button"
                 onClick={refreshAutoBackups}
                 disabled={isLoadingAutoBackups}
-                className="text-slate-400 hover:text-purple-400 text-[11px] flex items-center gap-1"
+                className="text-slate-400 hover:text-ember-400 text-[11px] flex items-center gap-1"
               >
                 <RefreshCw className={`w-3 h-3 ${isLoadingAutoBackups ? 'animate-spin' : ''}`} />
                 Refresh
@@ -1044,14 +1033,14 @@ export const SettingsScreen: React.FC = () => {
                   >
                     <div className="space-y-0.5">
                       <div className="text-slate-300 font-mono text-[11px]">{b.filename}</div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[11px] text-slate-500">
                         {new Date(b.createdAtUtc).toLocaleString()} &bull; {(b.sizeBytes / 1024).toFixed(1)} KB
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRestoreAutoBackup(b.filename)}
-                      className="px-2.5 py-1 bg-[#1A2234] hover:bg-purple-600/30 hover:text-purple-300 text-slate-300 border border-[#232B3D] rounded-lg text-[11px] transition-colors flex items-center gap-1"
+                      className="px-2.5 py-1 bg-[#1A2234] hover:bg-ember-600/30 hover:text-ember-300 text-slate-300 border border-[#232B3D] rounded-lg text-[11px] transition-colors flex items-center gap-1"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Restore
@@ -1066,12 +1055,12 @@ export const SettingsScreen: React.FC = () => {
         {/* About HourForge & Author Credit */}
         <div className="liquid-glass-card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              <Info className="w-4 h-4 text-purple-400" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 ">
+              <Info className="w-4 h-4 text-ember-400" />
               About HourForge
             </div>
             {appVersion && (
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 font-mono font-medium">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-ember-500/10 text-ember-300 border border-ember-500/20 font-mono font-medium">
                 {appVersion}
               </span>
             )}
@@ -1082,14 +1071,14 @@ export const SettingsScreen: React.FC = () => {
           </p>
 
           <p className="text-xs text-slate-400 leading-relaxed">
-            Autonomous Windows system tray supervisor and humanized Steam playtime scheduler. Free and open source software.
+            An open-source Steam session scheduler for Windows.
           </p>
 
           <div className="pt-1 flex items-center gap-3">
             <button
               type="button"
               onClick={() => window.hourforge.system.openExternal(APP_REPO_URL)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 liquid-glass-btn-secondary text-xs font-medium text-purple-300 hover:text-white"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 liquid-glass-btn-secondary text-xs font-medium text-ember-300 hover:text-white"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               GitHub Repository
@@ -1107,7 +1096,7 @@ export const SettingsScreen: React.FC = () => {
           <div className="liquid-glass-card-glow p-6 w-full max-w-xl shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#1A2234]">
               <div className="flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-purple-400" />
+                <FileCheck className="w-5 h-5 text-ember-400" />
                 <h3 className="text-sm font-bold text-white">Preview Backup Import</h3>
               </div>
               <button
@@ -1134,7 +1123,7 @@ export const SettingsScreen: React.FC = () => {
 
             {/* Diffs Summary */}
             <div className="space-y-2">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-semibold text-slate-400  block">
                 Detected Changes &amp; Contents
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -1176,18 +1165,18 @@ export const SettingsScreen: React.FC = () => {
 
             {/* Mode Selection */}
             <div className="space-y-2 pt-2 border-t border-[#1A2234]">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-semibold text-slate-400  block">
                 Import Mode
               </span>
 
-              <label className="flex items-start gap-3 p-3 bg-[#0B0E14]/60 border border-[#1A2234] rounded-xl cursor-pointer hover:border-purple-500/40 transition-colors">
+              <label className="flex items-start gap-3 p-3 bg-[#0B0E14]/60 border border-[#1A2234] rounded-xl cursor-pointer hover:border-ember-500/40 transition-colors">
                 <input
                   type="radio"
                   name="importMode"
                   value="MERGE"
                   checked={importMode === 'MERGE'}
                   onChange={() => setImportMode('MERGE')}
-                  className="mt-0.5 text-purple-600 focus:ring-0"
+                  className="mt-0.5 text-ember-600 focus:ring-0"
                 />
                 <div className="text-xs space-y-0.5">
                   <div className="font-semibold text-slate-200">Merge (Recommended)</div>
@@ -1197,14 +1186,14 @@ export const SettingsScreen: React.FC = () => {
                 </div>
               </label>
 
-              <label className="flex items-start gap-3 p-3 bg-[#0B0E14]/60 border border-[#1A2234] rounded-xl cursor-pointer hover:border-purple-500/40 transition-colors">
+              <label className="flex items-start gap-3 p-3 bg-[#0B0E14]/60 border border-[#1A2234] rounded-xl cursor-pointer hover:border-ember-500/40 transition-colors">
                 <input
                   type="radio"
                   name="importMode"
                   value="REPLACE"
                   checked={importMode === 'REPLACE'}
                   onChange={() => setImportMode('REPLACE')}
-                  className="mt-0.5 text-purple-600 focus:ring-0"
+                  className="mt-0.5 text-ember-600 focus:ring-0"
                 />
                 <div className="text-xs space-y-0.5">
                   <div className="font-semibold text-rose-300">Replace All</div>
@@ -1239,7 +1228,7 @@ export const SettingsScreen: React.FC = () => {
                 type="button"
                 onClick={handleApplyImport}
                 disabled={isApplyingImport}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white rounded-xl text-xs font-semibold shadow-md shadow-purple-900/30 transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 bg-ember-600 hover:bg-ember-500 disabled:opacity-50 text-white rounded-xl text-xs font-semibold shadow-md shadow-ember-900/30 transition-colors flex items-center gap-1.5"
               >
                 <CheckCircle className="w-3.5 h-3.5" />
                 {isApplyingImport ? 'Restoring...' : `Apply ${importMode === 'MERGE' ? 'Merge' : 'Replace'}`}

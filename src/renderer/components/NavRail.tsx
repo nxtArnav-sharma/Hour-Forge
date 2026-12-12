@@ -24,13 +24,13 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'new-run', label: 'New Run', icon: PlayCircle },
-  { id: 'plan', label: 'Plan & Timeline', icon: CalendarClock },
+  { id: 'new-run', label: 'New run', icon: PlayCircle },
+  { id: 'plan', label: 'Timeline', icon: CalendarClock },
   { id: 'goals', label: 'Goals', icon: Target },
-  { id: 'games', label: 'Games Library', icon: Gamepad2 },
+  { id: 'games', label: 'Library', icon: Gamepad2 },
   { id: 'profiles', label: 'Profiles', icon: Sliders },
-  { id: 'history', label: 'History & Stats', icon: History },
-  { id: 'logs', label: 'Logs Viewer', icon: Terminal },
+  { id: 'history', label: 'History', icon: History },
+  { id: 'logs', label: 'Logs', icon: Terminal },
   { id: 'settings', label: 'Settings', icon: Settings }
 ];
 
@@ -44,13 +44,13 @@ export const NavRail: React.FC = () => {
 
   return (
     <aside
-      className={`h-full bg-[#0C101A]/60 border-r border-white/[0.08] backdrop-blur-md flex flex-col justify-between transition-all duration-200 select-none ${
-        collapsed ? 'w-16' : 'w-56'
+      className={`h-full shrink-0 bg-[#0C101A]/60 border-r border-white/[0.08] backdrop-blur-md flex flex-col justify-between transition-all duration-200 select-none ${
+        collapsed ? 'w-16' : 'w-48'
       }`}
     >
       <div className="flex flex-col py-3">
         <nav className="flex flex-col gap-1 px-2">
-          {NAV_ITEMS.map(item => {
+          {NAV_ITEMS.map((item, index) => {
             const Icon = item.icon;
             const isActive = currentRoute === item.id;
             const isDashboardWithRun = item.id === 'dashboard' && isRunning;
@@ -58,26 +58,18 @@ export const NavRail: React.FC = () => {
             return (
               <button
                 key={item.id}
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={item.label}
                 onClick={() => navigate(item.id)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative ${
-                  isActive
-                    ? 'bg-gradient-to-r from-purple-600/30 via-indigo-600/20 to-transparent text-white border-l-2 border-purple-400 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)]'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
-                }`}
-                title={collapsed ? item.label : undefined}
+                className="rail-link"
+                title={item.label + ' (' + (index + 1) + ')'}
               >
-                <Icon
-                  className={`w-4 h-4 shrink-0 transition-transform ${
-                    isActive
-                      ? 'text-purple-300 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)] scale-105'
-                      : 'text-slate-400'
-                  }`}
-                />
+                <Icon className="w-[17px] h-[17px] shrink-0"/>
                 {!collapsed && <span className="truncate">{item.label}</span>}
 
                 {/* Running status dot on Dashboard */}
                 {isDashboardWithRun && (
-                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald-400 " />
                 )}
               </button>
             );
@@ -86,29 +78,12 @@ export const NavRail: React.FC = () => {
       </div>
 
       {/* Sidebar Footer with Author Credit & Collapse toggle button */}
-      <div className="p-3 border-t border-white/[0.08] flex flex-col gap-2">
-        {collapsed ? (
-          <div
-            onClick={() => window.hourforge?.system?.openExternal?.(APP_REPO_URL)}
-            className="flex justify-center cursor-pointer text-slate-500 hover:text-purple-300 transition-colors py-1"
-            title={CREDIT_TEXT}
-          >
-            <Info className="w-4 h-4" />
-          </div>
-        ) : (
-          <div
-            onClick={() => window.hourforge?.system?.openExternal?.(APP_REPO_URL)}
-            className="cursor-pointer group select-none text-[10px] text-slate-500 hover:text-slate-300 transition-colors leading-tight"
-            title={CREDIT_TEXT}
-          >
-            <span className="block truncate font-medium text-slate-400 group-hover:text-purple-300">
-              Sculpted to Life by Arnav Sharma
-            </span>
-            <span className="block truncate text-[9px] text-slate-600 group-hover:text-slate-400 font-mono">
-              Discord:- Lesserkeyofsolomon
-            </span>
-          </div>
-        )}
+      <div className="p-3 border-t border-white/[0.08] flex items-center justify-between flex-wrap gap-2">
+        <button className="text-xs text-slate-400 flex gap-2 items-center justify-center" title={CREDIT_TEXT}
+          onClick={() => window.hourforge?.system?.openExternal?.(APP_REPO_URL)}>
+          <Info size={15}/>{!collapsed && 'By Arnav Sharma'}
+          <span className="sr-only">{CREDIT_TEXT}</span>
+        </button>
         <div className="flex justify-end">
           <button
             onClick={() => setCollapsed(!collapsed)}

@@ -6,7 +6,6 @@ import {
   Gamepad,
   Layers,
   Sparkles,
-  Clock,
   TrendingUp,
   Sliders,
   Plus,
@@ -40,11 +39,8 @@ export const NewRunScreen: React.FC = () => {
   const [mode, setMode] = useState<RunMode>('DEDICATED');
   const [selectedAppIds, setSelectedAppIds] = useState<number[]>([]);
   const [quotas, setQuotas] = useState<Record<number, number>>({});
-  const [selectedProfileId, setSelectedProfileId] = useState<string>('regular');
+  const [selectedProfileId, setSelectedProfileId] = useState<string>(profiles.find(p => p.id === settings?.preferredProfileId)?.id ?? 'regular');
   const [previewSeed, setPreviewSeed] = useState<number>(Date.now());
-  const [countdown, setCountdown] = useState<number | null>(
-    settings?.launchPickerCountdownSec ? settings.launchPickerCountdownSec : null
-  );
   const [initializedFromTemplate, setInitializedFromTemplate] = useState<boolean>(false);
 
   // Custom Pattern State
@@ -199,24 +195,6 @@ export const NewRunScreen: React.FC = () => {
     setTimeout(() => setCustomNotice(null), 3000);
   };
 
-  // Auto-start countdown logic
-  useEffect(() => {
-    if (countdown === null || countdown <= 0) return;
-    const timer = setInterval(() => {
-      setCountdown(c => {
-        if (c === null || c <= 1) {
-          clearInterval(timer);
-          if (validationError === null) {
-            handleStart();
-          }
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [countdown]);
-
   const selectedProfile = profiles.find(p => p.id === selectedProfileId) || profiles[0]!;
 
   // Live average play per day
@@ -363,8 +341,10 @@ export const NewRunScreen: React.FC = () => {
     setQuotas(prev => ({ ...prev, [appId]: hours }));
   };
 
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState('');
   const handleStart = async () => {
-    if (validationError !== null) return;
+    if (validationError !== null || starting) return;
 
     const tracks = selectedAppIds.map(appId => {
       if (mode === 'CATCHUP') {
@@ -382,73 +362,68 @@ export const NewRunScreen: React.FC = () => {
       };
     });
 
-    await startRun({
-      mode,
-      tracks,
-      profileId: selectedProfile.id,
-      customPattern: mode === 'CUSTOM' ? activeCustomPattern : undefined
-    });
+    setStarting(true);
+    setStartError('');
+    try {
+      await startRun({
+        mode, tracks, profileId: selectedProfile.id,
+        customPattern: mode === 'CUSTOM' ? activeCustomPattern : undefined
+      });
+    } catch (error) {
+      setStartError(error instanceof Error ? error.message : 'Could not start the session. Check Steam and try again.');
+    } finally {
+      setStarting(false);
+    }
   };
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white">Configure New Run</h2>
+          <h2 className="text-xl font-bold text-white">New run</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Select games, operating mode, and humanized schedule profile.
+            Choose a schedule, games and session limits.
           </p>
         </div>
 
-        {countdown !== null && countdown > 0 && (
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-purple-500/10 border border-purple-500/20 rounded-lg text-xs font-mono text-purple-300">
-            <Clock className="w-3.5 h-3.5" />
-            <span>Auto-starting in {countdown}s</span>
-            <button
-              onClick={() => setCountdown(null)}
-              className="ml-2 text-slate-400 hover:text-white underline text-[11px]"
-            >
-              Cancel
-            </button>
-          </div>
-        )}
+
       </div>
 
       {/* 1. Run Mode Selection Cards */}
       <div className="space-y-2">
-        <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-          1. Select Operating Mode
+        <label className="text-xs font-semibold text-slate-400 ">
+          1. Choose a mode
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           {[
             {
               id: 'DEDICATED' as RunMode,
-              title: 'Dedicated (Quota)',
-              desc: 'Farms exact target hours for each game and stops when complete.',
+              title: 'Quota',
+              desc: 'Stop at a set number of hours.',
               icon: Target
             },
             {
               id: 'CATCHUP' as RunMode,
-              title: 'Catch-Up (Goal)',
-              desc: 'Plays daily quotas with 1-day safety buffer to reach deadline.',
+              title: 'Catch-up',
+              desc: 'Work toward a deadline.',
               icon: TrendingUp
             },
             {
               id: 'SINGLE' as RunMode,
-              title: 'Single Game (Open)',
-              desc: 'Farms one game continuously on a human daily rhythm.',
+              title: 'Single',
+              desc: 'Repeat a daily schedule.',
               icon: Gamepad
             },
             {
               id: 'MULTI' as RunMode,
-              title: 'Multi-Game (Alternating)',
-              desc: 'Rotates multiple games on independent schedules continuously.',
+              title: 'Multi-game',
+              desc: 'Schedule games independently.',
               icon: Layers
             },
             {
               id: 'CUSTOM' as RunMode,
-              title: 'Custom (Your Pattern)',
-              desc: 'You set the play and rest times.',
+              title: 'Custom',
+              desc: 'Set play and rest intervals.',
               icon: Sliders
             }
           ].map(m => {
@@ -457,10 +432,11 @@ export const NewRunScreen: React.FC = () => {
             return (
               <button
                 key={m.id}
+                aria-pressed={isSelected}
                 onClick={() => selectMode(m.id)}
-                className={`p-3.5 rounded-2xl text-left transition-all flex flex-col justify-between ${
+                className={`p-3.5 rounded-xl text-left transition-all flex flex-col justify-between ${
                   isSelected
-                    ? 'liquid-glass-card-glow border-purple-400/60 shadow-[0_0_20px_rgba(139,92,246,0.25)]'
+                    ? 'liquid-glass-card-glow border-ember-400/60 '
                     : 'liquid-glass-card'
                 }`}
               >
@@ -468,7 +444,7 @@ export const NewRunScreen: React.FC = () => {
                   <div
                     className={`p-1.5 rounded-xl transition-all ${
                       isSelected
-                        ? 'bg-purple-500/25 text-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.4)]'
+                        ? 'bg-ember-500/25 text-ember-300 '
                         : 'bg-white/[0.04] text-slate-400'
                     }`}
                   >
@@ -485,21 +461,21 @@ export const NewRunScreen: React.FC = () => {
 
       {/* 2. Game Selection & Quota Configuration */}
       <div className="space-y-2">
-        <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-          2. Select Games & Targets
+        <label className="text-xs font-semibold text-slate-400 ">
+          2. Choose games and targets
         </label>
         {enabledGames.length === 0 ? (
           <div className="liquid-glass-card p-8 text-center space-y-3">
             <Gamepad className="w-10 h-10 text-slate-500 mx-auto" />
-            <h3 className="text-sm font-semibold text-white">Your Games Library is Empty</h3>
+            <h3 className="text-sm font-semibold text-white">No games available</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              Add Steam games to your library before starting a grinding run.
+              Add Steam games to your library before starting a run.
             </p>
             <button
               onClick={() => navigate('games')}
               className="px-5 py-2 text-xs font-semibold liquid-glass-btn-primary mx-auto"
             >
-              Add a Game First
+              Open library
             </button>
           </div>
         ) : (
@@ -511,9 +487,9 @@ export const NewRunScreen: React.FC = () => {
               return (
                 <div
                   key={game.appId}
-                  className={`p-3.5 rounded-2xl transition-all flex items-center justify-between ${
+                  className={`p-3.5 rounded-xl transition-all flex items-center justify-between ${
                     isSelected
-                      ? 'liquid-glass-card-glow border-purple-400/40 shadow-[0_0_15px_rgba(139,92,246,0.18)]'
+                      ? 'liquid-glass-card-glow border-ember-400/40 '
                       : 'liquid-glass-card'
                   }`}
                 >
@@ -525,7 +501,7 @@ export const NewRunScreen: React.FC = () => {
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => {}}
-                      className="rounded-md bg-[#080B11] border-white/20 text-purple-600 focus:ring-0"
+                      className="rounded-md bg-[#080B11] border-white/20 text-ember-600 focus:ring-0"
                     />
                     <div>
                       <h4 className="text-sm font-medium text-white">{game.name}</h4>
@@ -555,7 +531,7 @@ export const NewRunScreen: React.FC = () => {
                             setGameQuota(game.appId, Math.min(24, val));
                           }
                         }}
-                        className="w-16 bg-[#0B0E14] border border-[#232B3D] rounded-md px-2 py-1 text-xs font-mono text-right text-white focus:outline-none focus:border-purple-500"
+                        className="w-16 bg-[#0B0E14] border border-[#232B3D] rounded-md px-2 py-1 text-xs font-mono text-right text-white focus:outline-none focus:border-ember-500"
                       />
                       <span className="text-xs text-slate-400">hrs</span>
                     </div>
@@ -576,8 +552,8 @@ export const NewRunScreen: React.FC = () => {
       {/* 3. Human Profile Selection OR Custom Play and Rest Times */}
       {mode !== 'CUSTOM' ? (
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            3. Human Rhythm Profile
+          <label className="text-xs font-semibold text-slate-400 ">
+            3. Session profile
           </label>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
             {profiles.map(p => {
@@ -585,15 +561,16 @@ export const NewRunScreen: React.FC = () => {
               return (
                 <button
                   key={p.id}
+                  aria-pressed={isSelected}
                   onClick={() => setSelectedProfileId(p.id)}
-                  className={`p-3 rounded-2xl text-center transition-all ${
+                  className={`p-3 rounded-xl text-center transition-all ${
                     isSelected
-                      ? 'liquid-glass-card-glow border-purple-400/60 shadow-[0_0_15px_rgba(139,92,246,0.2)]'
+                      ? 'liquid-glass-card-glow border-ember-400/60 '
                       : 'liquid-glass-card'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-white mb-1 truncate">{p.name}</div>
-                  <div className="text-[10px] text-slate-400">
+                  <div className="text-xs font-semibold text-white mb-1 truncate" title={p.name}>{p.id === 'fast-test' ? 'Fast test' : p.name.replace(' (Default)', '')}</div>
+                  <div className="text-[11px] text-slate-400">
                     {p.session.minMin}-{p.session.maxMin}m play
                   </div>
                 </button>
@@ -602,10 +579,10 @@ export const NewRunScreen: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="space-y-4 liquid-glass-card p-5 rounded-2xl border border-white/[0.08]">
+        <div className="space-y-4 liquid-glass-card p-5 rounded-xl border border-white/[0.08]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-white/[0.06]">
             <div>
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
+              <label className="text-xs font-semibold text-slate-300  block">
                 3. Your play and rest times
               </label>
               <p className="text-[11px] text-slate-400 mt-0.5">
@@ -618,7 +595,7 @@ export const NewRunScreen: React.FC = () => {
               <select
                 value={selectedPatternId}
                 onChange={e => handleSelectPattern(e.target.value)}
-                className="bg-[#0B0E14] border border-[#232B3D] text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-purple-500 font-medium"
+                className="bg-[#0B0E14] border border-[#232B3D] text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-ember-500 font-medium"
               >
                 {customPatterns.map(p => (
                   <option key={p.id} value={p.id}>
@@ -659,7 +636,7 @@ export const NewRunScreen: React.FC = () => {
           </div>
 
           {customNotice && (
-            <div className="p-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-ember-500/10 border border-ember-500/20 text-ember-300 text-xs flex items-center gap-2">
               <span>{customNotice}</span>
             </div>
           )}
@@ -674,7 +651,7 @@ export const NewRunScreen: React.FC = () => {
                 value={patternName}
                 onChange={e => setPatternName(e.target.value)}
                 placeholder="Pattern name"
-                className="flex-1 bg-[#0B0E14] border border-[#232B3D] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-purple-500"
+                className="flex-1 bg-[#0B0E14] border border-[#232B3D] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-ember-500"
               />
             </div>
 
@@ -685,7 +662,7 @@ export const NewRunScreen: React.FC = () => {
                   onClick={() => setCustomView('simple')}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
                     customView === 'simple'
-                      ? 'bg-purple-600 text-white shadow-sm'
+                      ? 'bg-ember-600 text-white shadow-sm'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -696,7 +673,7 @@ export const NewRunScreen: React.FC = () => {
                   onClick={() => setCustomView('advanced')}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
                     customView === 'advanced'
-                      ? 'bg-purple-600 text-white shadow-sm'
+                      ? 'bg-ember-600 text-white shadow-sm'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -707,7 +684,7 @@ export const NewRunScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={loadOriginalExample}
-                className="px-2.5 py-1 text-xs text-purple-300 hover:text-purple-200 liquid-glass-btn-secondary flex items-center gap-1"
+                className="px-2.5 py-1 text-xs text-ember-300 hover:text-ember-200 liquid-glass-btn-secondary flex items-center gap-1"
                 title="Reset to 60m play / 5m rest / 120m play / 60m rest"
               >
                 <RotateCcw className="w-3 h-3" /> Load my original example
@@ -736,7 +713,7 @@ export const NewRunScreen: React.FC = () => {
                         ]);
                       }
                     }}
-                    className="rounded bg-[#080B11] border-white/20 text-purple-600 focus:ring-0"
+                    className="rounded bg-[#080B11] border-white/20 text-ember-600 focus:ring-0"
                   />
                   <span>Same each time (exact minutes)</span>
                 </label>
@@ -867,7 +844,7 @@ export const NewRunScreen: React.FC = () => {
                       <span className="text-xs text-slate-400">min</span>
                     </div>
                   )}
-                  <p className="text-[10px] text-slate-400">Breaks are limited to 60 minutes.</p>
+                  <p className="text-[11px] text-slate-400">Breaks are limited to 60 minutes.</p>
                 </div>
               </div>
             </div>
@@ -896,7 +873,7 @@ export const NewRunScreen: React.FC = () => {
                             };
                             setPatternSteps(next);
                           }}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
+                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold  transition-all ${
                             isPlay
                               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                               : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
@@ -1036,7 +1013,7 @@ export const NewRunScreen: React.FC = () => {
           <div className="p-3 rounded-xl bg-[#080B11]/60 border border-white/[0.06] space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-400">Average play per day:</span>
-              <span className="font-mono text-purple-300 font-semibold">{avgPlayCalculation.hours} h</span>
+              <span className="font-mono text-ember-300 font-semibold">{avgPlayCalculation.hours} h</span>
             </div>
             {avgPlayCalculation.isHigh && (
               <div className="flex items-center gap-1.5 text-xs text-amber-400">
@@ -1055,7 +1032,7 @@ export const NewRunScreen: React.FC = () => {
                   type="checkbox"
                   checked={dailyLimitEnabled}
                   onChange={e => setDailyLimitEnabled(e.target.checked)}
-                  className="rounded bg-[#080B11] border-white/20 text-purple-600 focus:ring-0"
+                  className="rounded bg-[#080B11] border-white/20 text-ember-600 focus:ring-0"
                 />
               </label>
               {dailyLimitEnabled && (
@@ -1081,7 +1058,7 @@ export const NewRunScreen: React.FC = () => {
                   type="checkbox"
                   checked={activeWindowEnabled}
                   onChange={e => setActiveWindowEnabled(e.target.checked)}
-                  className="rounded bg-[#080B11] border-white/20 text-purple-600 focus:ring-0"
+                  className="rounded bg-[#080B11] border-white/20 text-ember-600 focus:ring-0"
                 />
               </label>
               {activeWindowEnabled && (
@@ -1123,8 +1100,8 @@ export const NewRunScreen: React.FC = () => {
       <div className="liquid-glass-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-400" />
-            <h3 className="text-xs font-semibold text-slate-200 uppercase tracking-wider">
+            <Sparkles className="w-4 h-4 text-ember-400" />
+            <h3 className="text-xs font-semibold text-slate-200 ">
               Live Gantt Plan Preview
             </h3>
           </div>
@@ -1132,7 +1109,7 @@ export const NewRunScreen: React.FC = () => {
             onClick={() => setPreviewSeed(Date.now() + Math.random())}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-200 liquid-glass-btn-secondary"
           >
-            <Dices className="w-3.5 h-3.5 text-purple-400" />
+            <Dices className="w-3.5 h-3.5 text-ember-400" />
             Reroll Plan
           </button>
         </div>
@@ -1146,10 +1123,10 @@ export const NewRunScreen: React.FC = () => {
                 <div
                   key={idx}
                   style={{ flex: Math.max(1, b.durationSec) }}
-                  className={`h-full min-w-[40px] rounded-lg flex items-center justify-center text-[10px] font-mono px-1 truncate transition-all ${
+                  className={`h-full min-w-[40px] rounded-lg flex items-center justify-center text-[11px] font-mono px-1 truncate transition-all ${
                     isPlay
-                      ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
-                      : 'bg-amber-500/20 border border-amber-400/40 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.2)]'
+                      ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 '
+                      : 'bg-amber-500/20 border border-amber-400/40 text-amber-300 '
                   }`}
                   title={`${isPlay ? 'PLAY' : 'REST'}: ${(b.durationSec / 60).toFixed(0)}m`}
                 >
@@ -1160,8 +1137,8 @@ export const NewRunScreen: React.FC = () => {
           </div>
 
           <div className="flex justify-between text-[11px] text-slate-500 font-mono">
-            <span>Now (T0)</span>
-            <span>Projected schedule horizon (~8-12 hours)</span>
+            <span>Now</span>
+            <span>Next 8–12 hours</span>
           </div>
         </div>
       </div>
@@ -1172,6 +1149,7 @@ export const NewRunScreen: React.FC = () => {
           <span className="text-xs font-mono text-slate-300 font-medium">
             {summaryText}
           </span>
+          {startError && <p role="alert" className="text-rose-400 text-sm">{startError}</p>}
           {validationError && (
             <span className="text-[11px] text-amber-400 font-medium">
               {validationError}
@@ -1180,12 +1158,12 @@ export const NewRunScreen: React.FC = () => {
         </div>
         <button
           onClick={handleStart}
-          disabled={validationError !== null}
+          disabled={starting || validationError !== null}
           className="flex items-center gap-2 px-7 py-3 text-sm font-semibold liquid-glass-btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
-          title={validationError || 'Start Grinding Run'}
+          title={validationError || 'Start run'}
         >
           <Play className="w-4 h-4 fill-white" />
-          Start Grinding Run
+          Start run
         </button>
       </div>
     </div>

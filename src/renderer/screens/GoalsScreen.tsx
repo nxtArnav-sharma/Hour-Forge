@@ -94,6 +94,7 @@ export const GoalsScreen: React.FC = () => {
   const tweenedActive = useNumberTween(summary.activeCount);
 
   const openNewGoalModal = () => {
+    if (!games.length) return useStore.getState().navigate('games');
     setEditingGoal(null);
     setSelectedAppId(games[0]?.appId || 0);
     setTargetHoursInput('100');
@@ -165,7 +166,7 @@ export const GoalsScreen: React.FC = () => {
   };
 
   const handleStartCatchupRun = async (appId?: number) => {
-    const prof = profiles.find(p => p.id === 'regular') || profiles[0]!;
+    const prof = profiles.find(p => p.id === (useStore.getState().settings?.preferredProfileId || 'regular')) || profiles[0]!;
     const targetsToRun = appId
       ? goals.filter(g => g.appId === appId)
       : goals;
@@ -196,11 +197,11 @@ export const GoalsScreen: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <Target className="w-6 h-6 text-purple-400" />
-            <h1 className="text-xl font-bold tracking-tight text-white">Playtime Goals & Catch-Up Pacing</h1>
+
+            <h2 className="text-xl font-bold text-white">Goals</h2>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Humanized pacing engine with daily quotas, 1-day safety buffer, and profile daily cap protection.
+            Track deadlines and daily targets within your profile limits.
           </p>
         </div>
 
@@ -220,7 +221,7 @@ export const GoalsScreen: React.FC = () => {
             className="flex items-center gap-1.5 px-3.5 py-2 liquid-glass-btn-secondary text-xs font-semibold"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New Goal</span>
+            <span>{games.length ? 'New goal' : 'Add game'}</span>
           </button>
         </div>
       </div>
@@ -228,25 +229,25 @@ export const GoalsScreen: React.FC = () => {
       {/* Top Metrics Strip */}
       <div className="grid grid-cols-4 gap-4">
         <div className="liquid-glass-card p-4">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Active Goals</span>
+          <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Active Goals</span>
           <div className="text-2xl font-bold font-mono text-white mt-1">{Math.round(tweenedActive)}</div>
           <span className="text-[11px] text-slate-400">Tracked games</span>
         </div>
 
         <div className="liquid-glass-card p-4">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Overall Completion</span>
-          <div className="text-2xl font-bold font-mono text-purple-400 mt-1">{Math.round(tweenedAvg)}%</div>
+          <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Overall Completion</span>
+          <div className="text-2xl font-bold font-mono text-ember-400 mt-1">{Math.round(tweenedAvg)}%</div>
           <span className="text-[11px] text-slate-400">Total progress towards targets</span>
         </div>
 
         <div className="liquid-glass-card p-4">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Playtime Remaining</span>
+          <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Playtime Remaining</span>
           <div className="text-2xl font-bold font-mono text-cyan-400 mt-1">{tweenedRemaining.toFixed(1)} h</div>
           <span className="text-[11px] text-slate-400">Across all active goals</span>
         </div>
 
         <div className="liquid-glass-card p-4">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Pacing Rules</span>
+          <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Pacing Rules</span>
           <div className="text-xs font-semibold text-emerald-400 mt-1 flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>1-Day Safety Buffer Active</span>
@@ -258,19 +259,19 @@ export const GoalsScreen: React.FC = () => {
       {/* Empty State */}
       {goals.length === 0 && (
         <div className="liquid-glass-card border-dashed p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto my-12">
-          <div className="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-400 mb-4 shadow-[0_0_20px_rgba(168,85,247,0.3)]">
+          <div className="w-14 h-14 rounded-xl bg-ember-500/15 border border-ember-400/30 flex items-center justify-center text-ember-400 mb-4 ">
             <Target className="w-7 h-7" />
           </div>
-          <h2 className="text-base font-bold text-white mb-1.5">No Playtime Goals Set</h2>
+          <h2 className="text-base font-bold text-white mb-1.5">No goals yet</h2>
           <p className="text-xs text-slate-400 max-w-sm mb-5 leading-relaxed">
-            Set target playtime and a target date for any game. HourForge will calculate daily quotas, project completion dates, and enforce your profile daily caps.
+            Choose a game, target hours and a deadline. See how much time you need each day.
           </p>
           <button
             onClick={openNewGoalModal}
             className="flex items-center gap-2 px-5 py-2.5 liquid-glass-btn-primary text-xs font-semibold"
           >
             <Plus className="w-4 h-4" />
-            <span>Create Your First Goal</span>
+            <span>{games.length ? 'Create goal' : 'Add a game first'}</span>
           </button>
         </div>
       )}
@@ -318,7 +319,7 @@ export const GoalsScreen: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-bold text-white">{game?.name || `App ID ${goal.appId}`}</h3>
-                      <span className="text-[10px] font-mono text-slate-400 px-1.5 py-0.5 rounded bg-[#1A2234]">
+                      <span className="text-[11px] font-mono text-slate-400 px-1.5 py-0.5 rounded bg-[#1A2234]">
                         {goal.appId}
                       </span>
                     </div>
@@ -330,7 +331,7 @@ export const GoalsScreen: React.FC = () => {
                       {goal.userLabel && (
                         <>
                           <span>•</span>
-                          <span className="flex items-center gap-1 text-purple-400">
+                          <span className="flex items-center gap-1 text-ember-400">
                             <Tag className="w-3 h-3" />
                             <span>{goal.userLabel}</span>
                           </span>
@@ -358,7 +359,7 @@ export const GoalsScreen: React.FC = () => {
                           : report.paceStatus === 'AHEAD'
                           ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                           : report.paceStatus === 'ON_TRACK'
-                          ? 'bg-purple-500/10 text-purple-300 border-purple-500/30'
+                          ? 'bg-ember-500/10 text-ember-300 border-ember-500/30'
                           : report.paceStatus === 'BEHIND'
                           ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                           : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
@@ -385,7 +386,7 @@ export const GoalsScreen: React.FC = () => {
                   {!isRunning && !isFinished && (
                     <button
                       onClick={() => handleStartCatchupRun(goal.appId)}
-                      className="p-1.5 rounded-lg bg-purple-600/20 text-purple-300 hover:bg-purple-600/30 border border-purple-500/30 transition-colors"
+                      className="p-1.5 rounded-lg bg-ember-600/20 text-ember-300 hover:bg-ember-600/30 border border-ember-500/30 transition-colors"
                       title="Start Catch-Up Run for this game"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
@@ -440,7 +441,7 @@ export const GoalsScreen: React.FC = () => {
 
                     <div className="absolute flex flex-col items-center justify-center text-center">
                       <span className="text-base font-bold font-mono text-white">{percent}%</span>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[11px] text-slate-400 font-mono">
                         {currentHours.toFixed(1)} / {targetHours}h
                       </span>
                     </div>
@@ -450,39 +451,39 @@ export const GoalsScreen: React.FC = () => {
                 {/* Key Metrics Strip */}
                 <div className="col-span-9 grid grid-cols-4 gap-3">
                   <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Remaining</span>
+                    <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Remaining</span>
                     <div className="text-lg font-bold font-mono text-white mt-0.5">
                       {report ? `${report.remainingHours.toFixed(1)} h` : '—'}
                     </div>
-                    <span className="text-[10px] text-slate-400">To reach target</span>
+                    <span className="text-[11px] text-slate-400">To reach target</span>
                   </div>
 
                   <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Today's Quota</span>
-                    <div className="text-lg font-bold font-mono text-purple-400 mt-0.5">
+                    <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Today's Quota</span>
+                    <div className="text-lg font-bold font-mono text-ember-400 mt-0.5">
                       {report ? `${report.targetDailyHoursToday.toFixed(1)} h` : '—'}
                     </div>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[11px] text-slate-400">
                       ±12% variance ({report?.variationPct !== undefined ? `${(report.variationPct * 100).toFixed(0)}%` : '0%'})
                     </span>
                   </div>
 
                   <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Projected Finish</span>
+                    <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Projected Finish</span>
                     <div className="text-sm font-bold font-mono text-cyan-400 mt-1">
                       {report ? report.projectedFinishDate : '—'}
                     </div>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[11px] text-slate-400">
                       {report ? `${report.daysRemaining} days remaining` : '—'}
                     </span>
                   </div>
 
                   <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">PC-On Needed</span>
+                    <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider">PC-On Needed</span>
                     <div className="text-lg font-bold font-mono text-amber-300 mt-0.5">
                       {report ? `${report.requiredPcOnHoursPerDay.toFixed(1)} h/d` : '—'}
                     </div>
-                    <span className="text-[10px] text-slate-400">@ 80% duty cycle</span>
+                    <span className="text-[11px] text-slate-400">@ 80% duty cycle</span>
                   </div>
                 </div>
               </div>
@@ -504,7 +505,7 @@ export const GoalsScreen: React.FC = () => {
                       {report.recommendedProfiles.map(p => (
                         <span
                           key={p.id}
-                          className="px-2 py-0.5 rounded bg-purple-950/50 border border-purple-500/30 text-purple-300 font-medium"
+                          className="px-2 py-0.5 rounded bg-ember-950/50 border border-ember-500/30 text-ember-300 font-medium"
                         >
                           {p.name} ({p.dailyCapHours}h/day cap)
                         </span>
@@ -562,13 +563,13 @@ export const GoalsScreen: React.FC = () => {
                           verticalAlign="top"
                           height={20}
                           formatter={(value: string) => (
-                            <span className="text-[10px] text-slate-400 font-medium">
+                            <span className="text-[11px] text-slate-400 font-medium">
                               {value === 'plannedHours' ? 'Planned Quota' : 'Actual Credited'}
                             </span>
                           )}
                         />
-                        <Bar dataKey="plannedHours" fill="#8B5CF6" radius={[3, 3, 0, 0]} barSize={14} />
-                        <Bar dataKey="actualHours" fill="#06B6D4" radius={[3, 3, 0, 0]} barSize={14} />
+                        <Bar dataKey="plannedHours" fill="#F47D44" radius={[3, 3, 0, 0]} barSize={14} />
+                        <Bar dataKey="actualHours" fill="#47aaa3" radius={[3, 3, 0, 0]} barSize={14} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -585,7 +586,7 @@ export const GoalsScreen: React.FC = () => {
           <div className="liquid-glass-card-glow p-6 w-full max-w-lg shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#1A2234]">
               <div className="flex items-center gap-2">
-                <Target className="w-5 h-5 text-purple-400" />
+                <Target className="w-5 h-5 text-ember-400" />
                 <h2 className="text-sm font-bold text-white">
                   {editingGoal ? 'Edit Catch-Up Goal' : 'Create Catch-Up Goal'}
                 </h2>
@@ -606,7 +607,7 @@ export const GoalsScreen: React.FC = () => {
                   value={selectedAppId}
                   onChange={e => setSelectedAppId(parseInt(e.target.value, 10))}
                   disabled={editingGoal !== null}
-                  className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white outline-none focus:border-purple-500"
+                  className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white outline-none focus:border-ember-500"
                 >
                   {games.map(g => (
                     <option key={g.appId} value={g.appId}>
@@ -619,10 +620,10 @@ export const GoalsScreen: React.FC = () => {
               {/* Friend Hours Matcher */}
               <div className="p-3 bg-[#0D111A] border border-[#1A2234] rounded-xl space-y-2">
                 <span className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-purple-400" />
+                  <Clock className="w-3.5 h-3.5 text-ember-400" />
                   <span>Match Friend's Hours (Optional)</span>
                 </span>
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[11px] text-slate-400">
                   Enter a friend's public 17-digit SteamID64 or vanity ID. Their ID is never stored on disk.
                 </p>
 
@@ -632,7 +633,7 @@ export const GoalsScreen: React.FC = () => {
                     value={friendSteamId}
                     onChange={e => setFriendSteamId(e.target.value)}
                     placeholder="76561198..."
-                    className="flex-1 bg-[#121723] border border-[#1A2234] rounded-lg px-3 py-1.5 text-white font-mono text-xs outline-none focus:border-purple-500"
+                    className="flex-1 bg-[#121723] border border-[#1A2234] rounded-lg px-3 py-1.5 text-white font-mono text-xs outline-none focus:border-ember-500"
                   />
                   <button
                     onClick={handleFetchFriend}
@@ -672,7 +673,7 @@ export const GoalsScreen: React.FC = () => {
                   value={userLabelInput}
                   onChange={e => setUserLabelInput(e.target.value)}
                   placeholder="e.g. Rival benchmark, Summer catch-up"
-                  className="w-full bg-[#0B0E14] border border-[#232B3D] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                  className="w-full bg-[#0B0E14] border border-[#232B3D] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-ember-500"
                 />
               </div>
 
@@ -686,7 +687,7 @@ export const GoalsScreen: React.FC = () => {
                     step="0.5"
                     value={targetHoursInput}
                     onChange={e => setTargetHoursInput(e.target.value)}
-                    className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-purple-500"
+                    className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-ember-500"
                   />
                 </div>
 
@@ -696,7 +697,7 @@ export const GoalsScreen: React.FC = () => {
                     type="date"
                     value={targetDateInput}
                     onChange={e => setTargetDateInput(e.target.value)}
-                    className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-purple-500"
+                    className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-ember-500"
                   />
                 </div>
               </div>
@@ -713,9 +714,9 @@ export const GoalsScreen: React.FC = () => {
                   value={manualStartingHours}
                   onChange={e => setManualStartingHours(e.target.value)}
                   placeholder="0.0"
-                  className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-purple-500"
+                  className="w-full bg-[#0D111A] border border-[#1A2234] rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-ember-500"
                 />
-                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                <span className="text-[11px] text-slate-400 mt-0.5 block">
                   Used if Steam Web API is not configured or offline.
                 </span>
               </div>
@@ -730,7 +731,7 @@ export const GoalsScreen: React.FC = () => {
               </button>
               <button
                 onClick={handleSaveGoal}
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-lg text-xs font-semibold shadow-md transition-all"
+                className="px-4 py-2 bg-gradient-to-r from-ember-600 to-ember-600 hover:from-ember-500 hover:to-ember-500 text-white rounded-lg text-xs font-semibold shadow-md transition-all"
               >
                 Save Goal
               </button>
