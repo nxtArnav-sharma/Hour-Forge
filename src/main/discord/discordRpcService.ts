@@ -263,7 +263,7 @@ export class DiscordRpcService {
 
     const snapshot = this.getEngineState();
 
-    if (!snapshot || snapshot.status === 'IDLE') {
+    if (!snapshot || !['RUNNING', 'PAUSED'].includes(snapshot.status)) {
       this.activeStartTimestamp = null;
       try {
         if (this.client.user.clearActivity) {

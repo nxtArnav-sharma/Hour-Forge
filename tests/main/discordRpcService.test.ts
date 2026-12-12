@@ -215,6 +215,20 @@ describe('DiscordRpcService (Task 2)', () => {
     });
   };
 
+  it('rotates the default tagline every minute without resetting elapsed time', async () => {
+    const service = createService();
+    await service.start();
+    const calls = activeClients[0]!.user.setActivity.mock.calls;
+    const first = calls[0]![0];
+    for (let minute = 1; minute <= 3; minute++) {
+      fakeNow += 60_000;
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(calls[minute]![0].startTimestamp).toBe(first.startTimestamp);
+    }
+    expect(new Set(calls.map(call => call[0].state)).size).toBe(4);
+    await service.stop();
+  });
+
   it('uses pinned Discord Client ID 1421390654935662665', () => {
     expect(DISCORD_CLIENT_ID).toBe('1421390654935662665');
   });

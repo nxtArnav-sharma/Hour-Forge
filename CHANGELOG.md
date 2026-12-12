@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 · 2026-12-12
+
+- Rotate Discord taglines every minute and clear finished activity.
+- Restore both illustrations in Discord settings.
+- Check stable GitHub releases automatically, verify signed metadata and download updates in the background. Install on quit or restart manually when idle.
+
 ## 0.2.0 · 2026-12-12
 
 - Replaced the logo, tray and installer artwork. Added two-step setup and optional Windows startup.

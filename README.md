@@ -6,7 +6,7 @@
 
 *Sculpted to Life by Arnav Sharma, Discord:- Lesserkeyofsolomon*
 
-[![Release](https://img.shields.io/badge/release-v0.2.0-orange.svg)](https://github.com/nxtArnav-sharma/Hour-Forge/releases)
+[![Release](https://img.shields.io/badge/release-v0.2.1-orange.svg)](https://github.com/nxtArnav-sharma/Hour-Forge/releases)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue.svg)](https://github.com/nxtArnav-sharma/Hour-Forge)
 [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6.svg)](https://www.typescriptlang.org/)
@@ -18,7 +18,7 @@
 
 ![HourForge dashboard with simulated data](docs/preview/Dashboard.png)
 
-[Download for Windows x64](https://github.com/nxtArnav-sharma/Hour-Forge/releases/download/v0.2.0/HourForge-Setup-0.2.0.exe) · [Architecture diagram](docs/architecture.png) · [Local build notes](docs/LOCAL_BUILD.md)
+[Download for Windows x64](https://github.com/nxtArnav-sharma/Hour-Forge/releases/download/v0.2.1/HourForge-Setup-0.2.1.exe) · [Architecture diagram](docs/architecture.png) · [Local build notes](docs/LOCAL_BUILD.md)
 
 ## Table of Contents
 - [Overview](#overview)
@@ -90,7 +90,8 @@ HourForge integrates directly with your already-running official Steam desktop c
 - **Human Playtime Pacing**: Simulates genuine gaming habits using configurable Gaussian playtime distributions and Poisson rest intervals.
 - **Goal-Oriented Catch-Up Planning**: Automatically recalculates required daily grinding hours based on target milestones and hard deadlines, incorporating an automatic 1-day safety buffer.
 - **Steam Web API Synchronization**: Optional read-only verification that polls official Steam community servers to compare local session logs with Valve's public records.
-- **Discord Rich Presence**: Custom Discord status integration featuring a rotating Fisher-Yates shuffle bag of gaming quotes, with toggleable visibility and run duration tracking.
+- **Discord Rich Presence** rotates the tagline every minute while retaining the session timer. Choose either illustrated visibility option in Settings.
+- **Automatic updates** check the latest stable GitHub Release on startup and every six hours. Verified downloads install on tray quit. Users of 0.2.0 and earlier must install 0.2.1 manually once.
 - **Atomic, Portable Backup**: Schema v1 JSON export and restore enabling effortless profile and settings migration with strict zero-secret invariants.
 - **Appearance** — Charcoal and warm ivory themes, a system option and reduced-motion support.
 
@@ -151,7 +152,7 @@ HourForge observes the following privacy and operational principles:
 
 ## Installation
 
-Use the [published releases](https://github.com/nxtArnav-sharma/Hour-Forge/releases) or build the Windows installer locally. The 0.2.0 installer is unsigned. Check its SHA-256 checksum before opening it. See the [user guide](docs/USER_GUIDE.md) for first-run setup and upgrade details.
+Use the [published releases](https://github.com/nxtArnav-sharma/Hour-Forge/releases) or build the Windows installer locally. The 0.2.1 installer is unsigned. Check its SHA-256 checksum before opening it. See the [user guide](docs/USER_GUIDE.md) for first-run setup and upgrade details.
 
 ## Building from Source
 

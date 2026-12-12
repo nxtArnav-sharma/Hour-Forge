@@ -1,3 +1,8 @@
+import { UpdatePanel } from '../components/UpdatePanel';
+import happy from '../assets/ads/Happy_Pheobe_80.png';
+import happy2x from '../assets/ads/Happy_Pheobe_160.png';
+import sad from '../assets/ads/Pheobe_Sob_80.png';
+import sad2x from '../assets/ads/Pheobe_Sob_160.png';
 import React, { useState, useEffect } from 'react';
 import {
   Settings,
@@ -852,12 +857,14 @@ export const SettingsScreen: React.FC = () => {
               }`}
             >
 
+              <img alt="" src={happy} srcSet={`${happy} 1x, ${happy2x} 2x`}
+                width={72} height={72} className="object-contain shrink-0 pointer-events-none" />
               <div className="flex-1 min-w-0 pr-6">
                 <span className="text-xs font-semibold text-slate-200 block mb-1">
                   Show current game
                 </span>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
-                  Show your game, a rotating status message and elapsed time to friends and shared servers.
+                  Share the game and elapsed time. The tagline changes every minute.
                 </p>
               </div>
               <div
@@ -892,6 +899,8 @@ export const SettingsScreen: React.FC = () => {
               }`}
             >
 
+              <img alt="" src={sad} srcSet={`${sad} 1x, ${sad2x} 2x`}
+                width={72} height={72} className="object-contain shrink-0 pointer-events-none" />
               <div className="flex-1 min-w-0 pr-6">
                 <span className="text-xs font-semibold text-slate-200 block mb-1">
                   Keep my usual Discord status
@@ -1073,6 +1082,7 @@ export const SettingsScreen: React.FC = () => {
           <p className="text-xs text-slate-400 leading-relaxed">
             An open-source Steam session scheduler for Windows.
           </p>
+          <UpdatePanel />
 
           <div className="pt-1 flex items-center gap-3">
             <button

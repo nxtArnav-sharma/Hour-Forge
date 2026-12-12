@@ -1,3 +1,4 @@
+import type { UpdateStatus } from '../shared/update';
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC_CHANNELS } from '../shared/channels';
 import { AppSettings, CatchUpGoal, GameEntry, GoalPacingReport, RunStateSnapshot, SteamHoursSnapshot } from '../shared/models';
@@ -9,6 +10,10 @@ export interface HourForgeApi {
   app: {
     consumePendingRoute: () => Promise<NavRoute | null>;
     getVersion: () => Promise<string>;
+    updateStatus: () => Promise<UpdateStatus>;
+    checkUpdates: () => Promise<void>;
+    installUpdate: () => Promise<boolean>;
+    onUpdate: (callback: (status: UpdateStatus) => void) => () => void;
     onNavigate: (callback: (route: NavRoute) => void) => () => void;
   };
   engine: {
@@ -100,6 +105,14 @@ const api: HourForgeApi = {
   app: {
     consumePendingRoute: () => ipcRenderer.invoke(IPC_CHANNELS.APP_CONSUME_PENDING_ROUTE),
     getVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_VERSION),
+    updateStatus: () => ipcRenderer.invoke(IPC_CHANNELS.APP_UPDATE_STATUS),
+    checkUpdates: () => ipcRenderer.invoke(IPC_CHANNELS.APP_UPDATE_CHECK),
+    installUpdate: () => ipcRenderer.invoke(IPC_CHANNELS.APP_UPDATE_INSTALL),
+    onUpdate: callback => {
+      const handler = (_event: Electron.IpcRendererEvent, status: UpdateStatus) => callback(status);
+      ipcRenderer.on(IPC_CHANNELS.APP_UPDATE_EVENT, handler);
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.APP_UPDATE_EVENT, handler);
+    },
     onNavigate: callback => {
       const handler = (_event: any, route: NavRoute) => callback(route);
       ipcRenderer.on(IPC_CHANNELS.EVENT_NAVIGATE, handler);

@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, globalShortcut, nativeTheme } from 'electron';
 import path from 'path';
+import { UpdateService } from './updateService';
 import os from 'os';
 import fs from 'fs';
 import { AtomicStore } from './store/atomicStore';
@@ -29,6 +30,7 @@ if (!gotTheLock) {
   app.quit();
 }
 
+let updates: UpdateService | undefined;
 let mainWindow: BrowserWindow | null = null;
 let pickerWindow: BrowserWindow | null = null;
 let store: AtomicStore;
@@ -448,6 +450,15 @@ app.whenReady().then(async () => {
 
   // Register IPC Handlers
   registerIpcHandlers();
+  if (app.isPackaged && process.platform === 'win32' && !isSimMode && gotTheLock) {
+    const { autoUpdater } = require('electron-updater') as typeof import('electron-updater');
+    updates = new UpdateService(autoUpdater, status => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(IPC_CHANNELS.APP_UPDATE_EVENT, status);
+      }
+    });
+    updates.start();
+  }
 
   // 7. Show Launch Picker card if autostart, or full MainWindow if normal start
   if (isAutostart) {
@@ -766,6 +777,11 @@ function registerIpcHandlers() {
     return app.getVersion();
   });
 
+  ipcMain.handle(IPC_CHANNELS.APP_UPDATE_STATUS, () => updates?.getStatus() ?? {phase:'disabled'});
+  ipcMain.handle(IPC_CHANNELS.APP_UPDATE_CHECK, () => updates?.check());
+  ipcMain.handle(IPC_CHANNELS.APP_UPDATE_INSTALL, () =>
+    updates?.install(['IDLE','FINISHED','STOPPED'].includes(engine.getSnapshot().status)) ?? false);
+
   // System & Window Handlers
   ipcMain.on(IPC_CHANNELS.SYSTEM_WINDOW_MINIMIZE, () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -806,6 +822,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', async () => {
+  updates?.stop();
   if (discordRpcService) {
     await discordRpcService.stop();
   }

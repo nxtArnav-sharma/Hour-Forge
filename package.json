@@ -1,6 +1,6 @@
 {
   "name": "hourforge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "Apache-2.0",
   "private": true,
   "description": "Autonomous Steam playtime keeper and humanized scheduler",
@@ -23,7 +23,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dist": "npm run build && electron-builder --win nsis"
+    "dist": "npm run build && electron-builder --win nsis --publish never && node scripts/sign-update.cjs"
   },
   "build": {
     "appId": "com.hourforge.app",
@@ -67,11 +67,16 @@
       "installerSidebar": "build/installerSidebar.bmp",
       "uninstallerSidebar": "build/uninstallerSidebar.bmp",
       "include": "build/installer.nsh"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://github.com/nxtArnav-sharma/Hour-Forge/releases/latest/download/"
     }
   },
   "dependencies": {
     "@xhayper/discord-rpc": "1.5.1",
     "clsx": "^2.1.1",
+    "electron-updater": "6.8.11",
     "framer-motion": "^12.4.7",
     "lucide-react": "^1.16.0",
     "react": "^18.3.1",

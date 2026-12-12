@@ -1,4 +1,4 @@
-# HourForge 0.2.0 local build
+# HourForge 0.2.1 local build
 
 ## Run and verify
 
@@ -6,7 +6,13 @@ Use Windows x64. Install dependencies with npm ci and ensure Electron and esbuil
 
 The installer is unsigned. Its embedded executable, app.asar and Steam helper matched the unpacked app byte for byte. The 7-Zip reader reports trailing data when it looks at the embedded 7z stream inside the NSIS executable. The stream integrity check passed.
 
-All 187 tests and type checking passed. Packaged simulation used isolated AppData folders and fictional game history. Checks covered both themes, nine routes at minimum window size, onboarding, saved profile, search, history filtering, period switching, session controls and manual Launch Picker. No live Steam run, real Discord verification, upgrade or uninstall was performed.
+All 193 tests and type checking passed. Packaged simulation used isolated AppData folders and fictional game history. Checks covered both themes, nine routes at minimum window size, onboarding, saved profile, search, history filtering, period switching, session controls and manual Launch Picker. No live Steam run, real Discord verification, upgrade or uninstall was performed.
+
+## Publishing automatic updates
+
+Use a higher stable package version and run `npm run dist` on the Windows account that holds the release key. Confirm the build prints **Verified signed update manifest**. Publish the matching v-prefixed GitHub release with the installer, latest.yml, installer blockmap and SHA256SUMS.txt. Mark it latest only after all uploads finish.
+
+The public verification key is in `src/main/update-key.pem`. The Windows account protects the private key with DPAPI in `%USERPROFILE%/.hourforge-release/updates.dpapi`. Keep it private and preserve access to that Windows profile. Without it, local builds still work but cannot sign releases for existing installs. Do not replace the public key without a migration plan. The manifest signature is separate from Windows Authenticode.
 
 ## Where to edit
 

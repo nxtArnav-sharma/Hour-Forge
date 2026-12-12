@@ -1,4 +1,8 @@
 export const IPC_CHANNELS = {
+  APP_UPDATE_STATUS: 'app:update-status',
+  APP_UPDATE_CHECK: 'app:update-check',
+  APP_UPDATE_INSTALL: 'app:update-install',
+  APP_UPDATE_EVENT: 'app:update-event',
   // Engine actions
   ENGINE_START_RUN: 'engine:start-run',
   ENGINE_STOP_RUN: 'engine:stop-run',

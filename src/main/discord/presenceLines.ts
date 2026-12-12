@@ -49,8 +49,8 @@ export interface ShuffleBagOptions {
   items?: string[];
   rng?: () => number;
   clock?: Clock;
-  minIntervalMs?: number; // default 20 min
-  maxIntervalMs?: number; // default 40 min
+  minIntervalMs?: number; // default 1 min
+  maxIntervalMs?: number; // default 1 min
 }
 
 export class PresenceLineRotator {
@@ -71,8 +71,8 @@ export class PresenceLineRotator {
       : getPresenceLines();
     this.rng = options?.rng || Math.random;
     this.clock = options?.clock || { now: () => Date.now() };
-    this.minIntervalMs = options?.minIntervalMs ?? 20 * 60 * 1000; // 20 minutes
-    this.maxIntervalMs = options?.maxIntervalMs ?? 40 * 60 * 1000; // 40 minutes
+    this.minIntervalMs = options?.minIntervalMs ?? 60_000;
+    this.maxIntervalMs = options?.maxIntervalMs ?? this.minIntervalMs;
 
     this.refillBag();
     this.rotateLine();

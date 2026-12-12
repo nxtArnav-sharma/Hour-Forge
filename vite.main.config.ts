@@ -22,6 +22,7 @@ export default defineConfig({
       external: [
         /^node:/,
         'electron',
+        'electron-updater',
         'path',
         'fs',
         'fs/promises',

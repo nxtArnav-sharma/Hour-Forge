@@ -1,8 +1,14 @@
-# HourForge 0.2.0 user guide
+# HourForge 0.2.1 user guide
 
 ## 1. Install on Windows
 
 Run the x64 installer, choose a folder and select **Open HourForge**. The Windows build is unsigned. Check the supplied SHA-256 checksum before opening it. Back up your settings and session history before upgrading.
+
+### Updates
+
+Install v0.2.1 manually if you have an earlier version. HourForge checks GitHub Releases at launch and every six hours. To check immediately, go to **Settings → About HourForge → Check now**.
+
+A verified update installs when you choose **Quit** in the tray. Closing the window alone keeps the app running. To install sooner, stop active runs and select **Restart to update**. If verification fails, HourForge blocks installation. An ordinary source commit does not trigger an update.
 
 ## 2. First session
 
@@ -219,7 +225,7 @@ HourForge provides a versioned, portable backup and restore engine to safely pro
 
 The orange hourglass has no dot when idle. Blue means connecting, green means playing, lilac means resting, yellow means blocked and red means an error. Open the dashboard for details.
 
-In **Settings**, choose **Keep my usual Discord status** to disable HourForge presence. When enabled, Discord may display game names and elapsed time. Review exported logs before sharing. The built-in redaction covers common IDs, credentials and user paths.
+In **Settings**, choose **Keep my usual Discord status** to disable HourForge presence. When enabled, Discord may display game names and elapsed time. During a run, one tagline appears at a time and changes every minute. Review exported logs before sharing. The built-in redaction covers common IDs, credentials and user paths.
 
 ## 12. Removal
 
